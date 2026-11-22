@@ -1,0 +1,41 @@
+% Project extension (roadmap goal 1): core comparison on a real network.
+% Numbers: figures/polblogs_core.md. Regenerate: python -m experiments.polblogs_core (--plot-only).
+
+All earlier results use synthetic two-group SBMs. Here we rerun the head-to-head of Section~\ref{sec:compare} on a real network with two natural groups.
+
+\textbf{Network.} The political blogs network of Adamic and Glance \cite{polblogs}: hyperlinks between US political blogs crawled before the 2004 election, each blog labeled liberal or conservative. We make links undirected (only $24\%$ of links are reciprocated, so this adds reverse paths; information along a hyperlink plausibly flows both ways, from the linked blog to the linking blog's readers and back through notifications), drop self-links and duplicates, and keep the largest connected component: $1{,}222$ blogs ($586$ liberal, $636$ conservative) and $16{,}714$ links, $9.4\%$ of them between the two sides. Compared with our SBM, the groups are almost equal in size and structure (mean degree $27.6$ vs.\ $27.1$), and degrees are heavy-tailed (median $13$, maximum $351$). The data says nothing about receptiveness, so acceptance is assigned exactly as before ($\mu_H=0.8$, $\mu_L=0.3$, $\sigma=0.1$), and we run the experiment twice, once with each side as the low-acceptance group $L$; we do not claim either side is less receptive. We use IC probability $0.05$, which makes the rumor reach about $46\%$ of blogs (close to the SBM's $43\%$; $0.08$ reaches $57\%$), $5$ random rumor seeds and $k=10$. Each of $20$ draws per side has new rumor seeds, acceptance noise and realizations on the same network. Table~\ref{tab:polblogs} gives the results with $L$ = conservative; Fig.~\ref{fig:polblogs} shows both sides.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\hline
+Method & PoF & Worst & $r_H$ & Gap & Seeds in $L$ \\
+\hline
+\multicolumn{6}{l}{\emph{Saved}} \\
+Total greedy & $1$ & $0.36$ & $0.80$ & $0.44$ & $5.8$ \\
+Worst-first & $1.05$ & $0.39$ & $0.71$ & $0.32$ & $8.1$ \\
+Soft-min & $1.07$ & $0.39$ & $0.69$ & $0.29$ & $8.5$ \\
+DP, $\lambda=2$ & $1.95$ & $0.28$ & $0.31$ & $0.04$ & $10$ \\
+\hline
+\multicolumn{6}{l}{\emph{Converted}} \\
+Total greedy & $1$ & $0.15$ & $0.65$ & $0.50$ & $5.9$ \\
+Worst-first & $1.08$ & $0.17$ & $0.57$ & $0.40$ & $9.1$ \\
+Soft-min & $1.21$ & $0.18$ & $0.48$ & $0.30$ & $9.9$ \\
+DP, $\lambda=2$ & $2.30$ & $0.14$ & $0.21$ & $0.07$ & $10$ \\
+\hline
+\end{tabular}
+\caption{Political blogs, $L$ = conservative, $\mu_L=0.3$, $k=10$; means over $20$ draws. ``Worst'' is the worst group's rate ($=r_L$ throughout). $95\%$ CIs are at most $\pm0.15$ for PoF and $\pm0.05$ for rates; see \texttt{figures/polblogs\_core.md}.}
+\label{tab:polblogs}
+\end{table}
+
+\textbf{Saved: fairness is no longer nearly free, because shielding fails.} On the SBM, fairness-blind seeding left a gap of about $0.1$ on saved nodes, since seeds in $H$ cut the rumor's paths into $L$. Here total greedy leaves a gap of $0.44$ ($r_H=0.80$, $r_L=0.36$) even though it already puts about $6$ of its $10$ seeds in $L$, and maximin seeding closes only part of it (worst rate $0.36\to0.39$, gap $0.44\to0.32$) at a PoF of about $1.05$. So on this network the acceptance gap shows up on saved nodes too, not just converted ones. A likely reason is where the rumor starts: with nearly equal groups, about half of the rumor seeds are in $L$ itself, and a rumor spreading inside $L$ can only be stopped by $L$ nodes that accept the truth. On the SBM, $70\%$ of rumor seeds were in $H$, so blocking in $H$ also protected $L$. The homophily sweep (Section~\ref{sec:homophily}) predicted near-free saved fairness at this level of cross-group links; that prediction fails, which suggests group sizes and rumor origins matter as much as homophily.
+
+\textbf{Maximin is cheap but achieves little.} On both outcomes, worst-first raises the worst rate by only $0.02$--$0.03$ for a PoF of $1.05$--$1.08$, much less than the $1.56$ it cost on the SBM (Section~\ref{sec:homophily}). It is cheap because total greedy already spends about half its budget in $L$: the network's hubs are spread across both sides, so the fairness-blind and fair seed sets share about half of their $10$ seeds. What maximin cannot do is close the gap, because $L$'s rate is capped by its acceptance (the converted bound of Section~\ref{sec:setup}), and here that cap also binds on saved nodes. Soft-min greedy reaches a slightly higher worst rate at a higher cost ($1.21$ on converted).
+
+\textbf{Strict parity levels down, more clearly than on the SBM.} DP greedy puts all $10$ seeds in $L$ and nearly equalizes the rates (gap $0.04$--$0.07$), but does so by cutting $r_H$ from $0.80$ to $0.31$ (saved) and from $0.65$ to $0.21$ (converted), while $L$'s rate ends up \emph{below} total greedy's. Its seeds are much less connected (mean degree about $120$, against $240$ for total greedy's) and almost none overlap with total greedy's. The result is a PoF of about $2$ on saved and $2.2$--$2.3$ on converted with no gain for the worse-off group. As Section~\ref{sec:brute} showed, DP greedy can be far from the best parity solution, so part of this cost may come from greedy rather than parity itself.
+
+\textbf{Which side is ``low'' barely matters.} The two orientations agree within noise on almost every quantity. The small differences (with liberal blogs as $L$, total greedy puts about one fewer seed in $L$ and the worst converted rates are about $0.01$--$0.02$ higher) can only come from structure, since the acceptance settings are identical; the liberal side is slightly smaller, denser within ($0.043$ vs.\ $0.039$) and has slightly more cross-side links per blog ($2.69$ vs.\ $2.48$).
+
+\textbf{Limits.} One real network, one budget and one $\mu_L$; links made undirected; acceptance assigned, not measured.
