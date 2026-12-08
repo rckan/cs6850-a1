@@ -29,3 +29,12 @@ python -m experiments.parity_sweep_acceptance
 
 Example: `python -m experiments.sweep_homophily --draws 20` (about 8 min on 8
 cores; `--draws 2` for a quick check, `--plot-only` to redraw).
+
+Other multi-draw sweeps (same flags: `--draws`, `--processes`, `--plot-only`):
+
+- `parity_lambda_grid`: DP greedy's λ sweep (Experiment C) at μ_L ∈ {0.3, 0.5, 0.7}
+  and k ∈ {5, 10, 20}, with total greedy and worst-first greedy as references
+  on the same draws (about 30 min on 20 cores).
+- `sweep_parameters`: one-at-a-time sweeps of the share of nodes in L, acceptance
+  spread σ, IC probability p and the number of rumor seeds, with the homophily
+  sweep's methods; the base setting is run once and shared (about 35 min on 20 cores).
