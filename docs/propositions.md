@@ -1,5 +1,19 @@
 # Propositions for the final report (draft)
 
+> **Numbering in the final paper (`final.tex`, Section "Theory") differs from this file**, which keeps
+> the original working names used by the tests and commit messages:
+>
+> | This file | Paper |
+> |---|---|
+> | 1 (full acceptance) | Proposition 1 |
+> | R (monotonicity) | Proposition 2 |
+> | 2 and 2′ (rejection breaks submodularity, saved / converted) | Proposition 3 (a) / (b) |
+> | 3 (Pareto optimality) | Proposition 4 |
+> | 4 (all-or-nothing parity) | Proposition 5 |
+> | 5 (diversity constraints) | Proposition 6 |
+>
+> The paper numbers them automatically (`\proplabel` / `\ref{prop:...}`).
+
 Drafted overnight Dec 8–9 by Claude for Rachel to review. Every claim is
 either proved here or marked as checked numerically. Exact checks live in
 `tests/test_propositions.py` (they enumerate every world of small gadgets with

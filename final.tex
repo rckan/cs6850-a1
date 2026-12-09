@@ -29,6 +29,10 @@
   \refstepcounter{figure}\label{#2}%
   \noindent Figure~\thefigure: #3\par\medskip}
 
+% Propositions (Section "Theory"): numbered automatically; cite with \ref{prop:...}.
+\newcounter{prop}
+\newcommand{\proplabel}[1]{\refstepcounter{prop}\label{#1}}
+
 % Work still in progress. Remove every \placeholder before submitting.
 \newcommand{\placeholder}[1]{\par\noindent\fcolorbox{orange}{orange!10}{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Placeholder.} #1}}\par}
 
