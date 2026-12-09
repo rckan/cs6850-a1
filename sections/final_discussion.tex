@@ -1,0 +1,25 @@
+% Final report: discussion, limitations, future work. \input from final.tex.
+
+\textbf{What we learned.}
+\begin{itemize}
+\item \emph{Choose the outcome before the fairness notion.} The same seeds can be nearly fair on saved nodes and very unfair on converted ones. Shielding lets fairness-blind seeding protect a resistant group from the rumor, but not persuade it. A campaign judged only by how much of the rumor it blocks will look fair even when the low-acceptance group ends up believing the truth far less often.
+\item \emph{Strictness matters more than the fairness family.} Loose parity and maximin chose the same seeds on the base setting. Strict parity paid about $40\%$ more than maximin for the same worst-group rate. It got there by lowering the receptive group's rate, on the SBM and even more clearly on Political Blogs. If the goal is to help the worst-off group, maximin, or a soft version of it, is the safer choice.
+\item \emph{Structure sets the price.} The cost of converted-node fairness roughly doubles as the groups separate, and vanishes with no community structure. It exceeds the ceiling model even at equal acceptance. Our simple allocation model captures the direction of the acceptance effect but not its size, because it leaves out spillover between groups and differences in yield between groups.
+\item \emph{Heuristics matter.} Total greedy is near-optimal despite non-submodularity. Soft-min greedy is the most robust maximin heuristic: it avoids worst-first's mistakes at small budgets and with many communities. DP greedy can be far from the best parity solution, so the cost we report for strict parity is an upper bound on what parity itself requires.
+\end{itemize}
+
+\textbf{Limitations.}
+\begin{itemize}
+\item Acceptance is assigned, not measured. Even on Political Blogs the setup is semi-synthetic, and we make no claim about which real groups are less receptive.
+\item All diffusion is IC with one probability per network. The two campaigns start together, and the network is fully known.
+\item Most experiments use two groups, $k\le30$ and candidate pools of high-degree nodes, and the exhaustive check covers only $34$-node graphs with $k\le4$.
+\item Every rate is a Monte Carlo estimate. Differences of about $0.01$ in rates are noise, which our confidence intervals make explicit.
+\end{itemize}
+
+\placeholder{Add a ``What we learned'' bullet once Sections~\ref{sec:notions}--\ref{sec:yield} and~\ref{sec:email} are filled in: where welfare and DC sit relative to maximin and parity, whether the yield matrix fixes the ceiling model, and whether maximin stays robust on real department labels.}
+
+\textbf{Future work.} Several extensions remain:
+\begin{itemize}
+\item Acceptance could be estimated from observed fact-check cascades instead of assigned.
+\item A strategic rumor source could target the least-protected group after seeing the truth seeds.
+\end{itemize}

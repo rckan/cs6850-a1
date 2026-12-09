@@ -1,0 +1,14 @@
+% Final report (roadmap goal 1): maximin fragility on a network with many labeled communities. \input from final.tex.
+% Numbers: figures/email_eu_fragility.md. Regenerate: python -m experiments.email_eu_fragility --draws 20 (--plot-only).
+
+Maximin over many small communities is fragile in principle. With more infected communities than seeds, some community may get no seed at all. On the SBM, splitting the same network into Louvain communities lowered the worst community's rate, and worst-first gave up much more total than soft-min (Fig.~\ref{fig:maximin-fragility}). Louvain communities are fitted to the graph, though. Here we use communities that are real labels.
+
+\textbf{Network.} SNAP's email-Eu-core \cite{emaileu}: email between members of a European research institution, each labeled by department. We make links undirected, drop self-links and keep the largest component: $986$ members in $42$ departments (sizes $1$ to $107$) and $16{,}064$ links (mean degree $32.6$). As on Political Blogs, acceptance is assigned, not observed. In each draw, a random set of departments forms $L$, filled up to about $30\%$ of members. Acceptance is then drawn as in Section~\ref{sec:setup} with $\mu_L=0.3$. The graph is twice as dense as the SBM, so we use IC probability $p=0.035$. With $5$ rumor seeds the rumor then reaches about $41\%$ of members, close to the SBM's $43\%$. Each of $20$ draws has new $L$ departments, rumor seeds, acceptance noise and realizations, and $k=10$.
+
+\textbf{Partitions.} Maximin is taken over increasingly fine real partitions. The first is the $H/L$ split itself. The next ones keep the $m$ largest departments as separate groups and merge the rest into one ``other'' group, for $m=1,4,9,19$, up to all $42$ departments. Candidates are the usual top-degree pool plus each department's highest-degree member. We compare total greedy, worst-first, greedy on $\mathbb{M}$ and soft-min greedy (Fig.~\ref{fig:email}).
+
+\placeholder{Results (\texttt{figures/email\_eu\_fragility.md}). Fill in:
+(i) how the worst group's rate falls as the partition gets finer, for each method, on both outcomes;
+(ii) worst-first's loss of total relative to total greedy and soft-min at $42$ departments, compared with the Louvain result at a similar number of communities;
+(iii) whether any infected department is left at rate $0$ (``infected at 0'' column);
+(iv) whether the SBM conclusion (soft-min is the robust maximin heuristic) carries over to real labels.}

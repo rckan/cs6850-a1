@@ -1,4 +1,4 @@
-% Project extension (roadmap goal 4): greedy vs. exhaustive optimum on small graphs.
+% Final report (roadmap goal 4): greedy vs. exhaustive optimum on small graphs. \input from final.tex.
 % Numbers: figures/brute_force_small.md. Regenerate: python -m experiments.brute_force_small (--plot-only).
 
 Rejection breaks submodularity even for total blocking, so none of our greedy methods has a guarantee, and every price of fairness so far divides by total greedy's total rather than the optimum. Here we measure how far greedy is from optimal by exhaustive search on small graphs.
@@ -40,3 +40,8 @@ DP greedy ($F_\lambda$ shortfall) & $0$ & $0.07$ & $0$ & $0.26$ \\
 \textbf{The greedy-measured PoF can understate the true PoF.} The true price of fairness divides the best total by the total of the best maximin set. On the club (converted) it is $1.37\pm0.10$ at $k=2$ and $1.12\pm0.06$ at $k=4$, while total greedy over worst-first gives $1.07$ and $1.03$: worst-first is less fair than the true maximin set, so it also gives up less total. On the SBMs the two agree within noise for $k\ge3$. On saved, both stay between about $1.0$ and $1.1$.
 
 \textbf{Limits.} These are $34$-node graphs with $k\le4$; the gaps at $k=10$ on $500$ nodes may differ, and confidence intervals at $k=1$ are wide.
+
+\textbf{Welfare and diversity constraints.} The same enumeration also gives the optimum of $W_\alpha$ at $\alpha=0$ and $\alpha=-3$, and of DC (Section~\ref{sec:notions}). For DC, the exact targets come from the best set of size $k_c$ inside each group. DC greedy uses its own greedy targets and is scored against the exact ones (Fig.~\ref{fig:brute-welfare}).
+
+\placeholder{Fill in from the last rows of the gap table and the DC table in \texttt{figures/brute\_force\_small.md}: share of instances where welfare greedy is exactly optimal, and its shortfall per exposed node at $k=4$; share where DC greedy meets every exact target, its total relative to the best feasible set, and the true PoF of DC vs.\ maximin's.}
+

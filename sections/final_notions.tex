@@ -1,0 +1,18 @@
+% Final report (roadmap goal 3): diversity constraints (welfare is Rachel's sections/welfare_localsearch.tex). \input from final.tex.
+% Numbers: figures/dc_sweep.md. Regenerate: python -m experiments.dc_sweep --draws 20 (--plot-only).
+% Closed forms: fairblock/ceiling.py (tested in tests/test_goals.py).
+
+Maximin and parity both compensate for low receptiveness. Diversity constraints are a fairness notion from the influence-maximization literature that does not: each group is guaranteed a baseline, but not the extra seeds it would need to catch up. (Welfare $W_\alpha$, which spans total blocking to leximin with one parameter, is covered with the parity sweeps.)
+
+\textbf{Diversity constraints (DC).} Following Tsang et al.\ \cite{tsang}, each group $c$ must reach at least the rate it could reach on its own with a size-proportional share $k_c=k\,n_c/n$ of the budget, seeded inside $c$. Subject to this, DC maximizes $B$. A low-acceptance group gets what its size entitles it to, but not the extra seeds it would need to catch up. \emph{DC greedy} computes each target by greedy inside the group. It then runs greedy that first shrinks the total shortfall below the targets and then maximizes $B$. It returns that set, or the union of the per-group sets (which meets every target by construction), whichever is better.
+
+\textbf{Ceiling-model prediction.} In the ceiling model of Section~\ref{sec:model}, below saturation, $r_g=b\,a_gk_g/E_g$. Yields are linear, so the DC optimum gives $L$ exactly its share $\nu_L=n_L/n$ and the rest to $H$:
+\[
+\mathrm{PoF}_{\mathrm{DC}}=\frac{1}{1-\nu_L\,(1-1/q)} .
+\]
+With $w_g=E_g/E$, maximin gives $k_g\propto w_g/a_g$ and costs $w_H+q\,w_L$. DC therefore lies between total blocking and maximin only if $\nu_L\le(w_L/a_L)/\sum_g(w_g/a_g)$, that is, if $L$'s size share is below the share of seeds maximin would give it. In the base setting ($\nu_L=0.3$, $w_L\approx0.17$, $q\approx2.7$), the model predicts converted PoFs of $1.23$ for DC and $1.29$ for maximin, with $3$ and $3.6$ of $10$ seeds in $L$. DC sits close to maximin here only because $L$ holds $30\%$ of the nodes but only $17\%$ of the exposure. A group that is large but rarely reached would be over-served by DC.
+
+\placeholder{Simulation results (\texttt{figures/dc\_sweep.md}, Fig.~\ref{fig:dc}), $k=10$, $20$ networks. Fill in:
+(i) \emph{saved}: does DC cost more than worst-first's $\approx1.01$? (Expected: near-free, by shielding.)
+(ii) Is the ordering total $\le$ DC $\le$ maximin observed? How large is DC's remaining gap ($\min/\max$ rate) compared with maximin's?
+(iii) Ceiling model vs.\ simulation for DC and maximin (second table in the \texttt{.md}): is the model's ranking right even where its level is off, as for maximin in Section~\ref{sec:core}?}

@@ -1,0 +1,27 @@
+% Final report: model, outcomes, fairness objectives, properties, ceiling model. \input from final.tex.
+% Adapted from the exploratory paper's sections/setup.tex, parity.tex and maximin.tex.
+
+\textbf{Diffusion with acceptance.} The rumor and the truth spread under the campaign-oblivious IC model \cite{fwrrs}. Each direction of each edge is live independently with probability $p$, shared by both campaigns. Each node $v$ belongs to a group $g(v)\in\{H,L\}$ (high and low receptiveness) and has acceptance
+\[
+a_v=\mathrm{clip}\bigl(\mu_{g(v)}+\sigma z_v,\,0,\,1\bigr),\qquad z_v\sim N(0,1),
+\]
+so groups differ on average while individuals vary. When the truth reaches $v$, $v$ accepts it with probability $a_v$ and then spreads it. A node that rejects it stays inactive and can still be reached by the rumor. If both campaigns reach $v$ in the same step, the truth wins only if $v$ accepts. Truth seeds always spread the truth. $S_N$ and $S_P$ are the rumor and truth seeds, and $\mathcal{C}$ is the set of communities ($H$ and $L$ unless stated otherwise).
+
+\textbf{Saved and converted.} A node outside $S_N$ is \emph{exposed} if the rumor reaches it when $S_P=\emptyset$. It is \emph{saved} if it is exposed but the rumor no longer reaches it, and \emph{converted} if it is saved and believes the truth. A node that rejects the truth can still be saved, when truth nodes cut every rumor path to it (\emph{shielding}). With expectations over edge and acceptance coins, $E_c$ is community $c$'s expected exposure, $B_c$ its expected number of saved (or converted) nodes, and $r_c=B_c/E_c$ its rate. Rates are taken over infected communities ($E_c>0$). The rumor ignores acceptance, so whether $v$ is exposed does not depend on $v$'s own acceptance coin, and
+\begin{gather*}
+r^{\mathrm{conv}}_c\;\le\;\bar a_c+\frac{\mathbb{E}\,|S_P\cap\text{exposed}_c|}{E_c},\\
+\bar a_c=\frac{\sum_{v\in c}a_v\Pr[v\text{ exposed}]}{E_c}.
+\end{gather*}
+So a community's converted rate is capped by its exposure-weighted mean acceptance, plus the seeds' own share. No such cap holds for the saved rate.
+
+\textbf{Fairness objectives.} Following Fang et al.\ \cite{fang}, the \emph{DP gap} is $\Delta=\max_c r_c-\min_c r_c$. \emph{DP greedy} maximizes $F_\lambda=B/E-\lambda\Delta$, and \emph{$\varepsilon$-DP greedy} first shrinks any violation of $\Delta\le\varepsilon$ and then maximizes the total. With $w_c=E_c/E$ and $r_H\ge r_L$, $F_\lambda=(w_H-\lambda)r_H+(w_L+\lambda)r_L$, so for $\lambda>w_H$ the objective \emph{penalizes} raising $H$'s rate with $L$'s fixed. Following FWRRS, \emph{maximin} maximizes $\mathbb{M}=\min_c r_c$ and breaks ties by total blocking. Because $\mathbb{M}$ is flat while any community sits at the minimum, we also use the soft minimum $\mathbb{M}_\tau=-\tau\log\sum_c e^{-r_c/\tau}$, which satisfies $\mathbb{M}-\tau\log|\mathcal{C}|\le\mathbb{M}_\tau\le\mathbb{M}$.
+
+\textbf{Properties.} Saved and converted counts are monotone in $S_P$. In a fixed realization, an extra truth seed can only make the truth arrive earlier and the rumor later or not at all. So $B$ and $\mathbb{M}$ are monotone, but $F_\lambda$ is not.
+
+None of the three objectives is submodular. For $\mathbb{M}$, two communities that each need their own seed make the second seed worth more than the first. For $F_\lambda$, an $L$ seed can open a gap when rates are equal, yet close one after an $H$ seed. Rejection breaks submodularity even for total blocking $B$, even when every node has the same acceptance $a$. Take edges $s$--$x$, $s$--$y$, $x$--$w$ and $y$--$w$, all live, with the rumor at $s$. Saving $w$ requires blocking both of its rumor paths or converting $w$ directly. Seeding $y$ alone saves $1+a$ nodes in expectation, but saves $2-a$ once $x$ is seeded, which is more whenever $a<1/2$. With $a=1$ (plain IC blocking) the gadget is submodular. None of our greedy methods therefore has a $1-1/e$ guarantee. Section~\ref{sec:brute} measures their gap to the optimum.
+
+\textbf{Ceiling model.} To predict the cost of fairness, our exploratory study \cite{exploratory} used a simple allocation model. Each seed in group $g$ reaches $b$ nodes of $g$ only and converts $b\,a_g$ of them, so $r_g=\min(b\,a_gk_g/E_g,\,a_g)$ for $k_g$ seeds in $g$. Let $q=a_H/a_L$. Below saturation, maximin and DP both equalize rates with $k_g\propto E_g/a_g$. If the unconstrained optimum seeds only $H$, both pay
+\[
+\mathrm{PoF}=\frac{\text{best total}}{\text{fair total}}=w_H+q\,w_L ,
+\]
+which is linear in the acceptance gap. Past $L$'s saturation, DP must cap $r_H$ at $a_L$ (leveling down), while lexicographic maximin sends extra seeds to $H$, so its PoF cannot rise with $k$. The model ignores spillover between groups, shielding, seed overlap and differences in structure. Sections~\ref{sec:core}--\ref{sec:drivers} test how far those omissions move its predictions.

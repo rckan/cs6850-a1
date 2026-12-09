@@ -1,0 +1,23 @@
+% Final report (roadmap goal 2): yield-matrix model. \input from final.tex.
+% Numbers: figures/yield_matrix.md. Regenerate: python -m experiments.yield_matrix (--plot-only);
+% needs results/sweep_homophily.json and results/maximin_sweep_acceptance_multidraw.json.
+
+The ceiling model gives each group one yield $b\,a_g$ and lets a seed help only its own group. Sections~\ref{sec:core} and~\ref{sec:homophily} showed that this misses shielding on saved nodes, and that it underestimates the converted cost when the groups are separated. Here we replace the single yield with a \emph{yield matrix} $\beta_{gh}$: the expected number of nodes of group $h$ saved (or converted) per truth seed in group $g$. Off-diagonal entries capture spillover. $\beta_{HL}$ includes $H$ seeds that shield $L$.
+
+\textbf{Model.} With $x$ of the $k$ seeds in $L$, group $h$ gets $\min(\beta_{Hh}(k-x)+\beta_{Lh}x,\ \mathrm{cap}_h)$, where $\mathrm{cap}_h=E_h$ for saved and $\bar a_hE_h$ for converted. Ignoring the caps, the rate difference $r_H-r_L$ is linear in $x$. Maximin is free ($x=0$) exactly when
+\[
+\frac{\beta_{HL}}{E_L}\ \ge\ \frac{\beta_{HH}}{E_H},
+\]
+that is, when seeds in $H$ alone already give $L$ at least $H$'s rate. Otherwise it equalizes rates at
+\[
+x^*=k\,\frac{D_0}{D_0+\beta_{LL}/E_L-\beta_{LH}/E_H},\quad D_0=\frac{\beta_{HH}}{E_H}-\frac{\beta_{HL}}{E_L}.
+\]
+The ceiling model is the special case $\beta_{HL}=\beta_{LH}=0$, $\beta_{gg}=b\,a_g$, which gives back $x^*\propto E_L/a_L$. In the experiments we enumerate $x=0,\dots,k$ with the caps, and take the total-optimal split and the maximin split (best worst rate, ties by total). The predicted PoF is the ratio of their totals.
+
+\textbf{Calibration.} On each instance's training realizations, we evaluate every candidate alone. \emph{First-seed} calibration, as planned, sets $\beta_{gh}$ to the mean count in $h$ over the $10$ candidates of $g$ with the largest total. These single-seed yields ignore overlap between seeds. We therefore also report a \emph{budget-$k$} calibration: the same $10$ candidates of $g$ evaluated together, divided by $k$. This is the per-seed yield when the whole budget goes to $g$. We calibrate on the same instances as the homophily sweep ($\mu_L=0.3$, six values of $p_{out}/p_{in}$) and the acceptance sweep ($p_{out}/p_{in}=0.2$, five values of $\mu_L$). We then compare the predictions with the measured worst-first PoF and seeds in $L$ (Fig.~\ref{fig:yield}).
+
+\placeholder{Results (\texttt{figures/yield\_matrix.md}). Fill in:
+(i) \emph{saved}: does the matrix predict maximin is free (share of instances with $x=0$), matching the measured PoF $\approx1$, where the ceiling model predicted up to $1.75$?
+(ii) \emph{converted}: mean absolute PoF error of first-seed, budget-$k$ and ceiling (last table) on each sweep. Spot checks before the full run: first-seed overshoots badly at $p_{out}/p_{in}=0.2$ ($2.5$ vs.\ measured $1.35$; overlap ignored); at $p_{out}/p_{in}=1$ the matrix gets PoF $\approx1$ where the ceiling model says $1.56$, since without community structure $L$ seeds convert $H$ nodes too.
+(iii) Does either calibration predict the seeds-in-$L$ split better than $E/a$ (which gives about half of worst-first's)?
+(iv) Verdict for the roadmap question: does a calibrated matrix predict the simulated allocations better than the original model, and where does it still fail (saturation, overlap)?}

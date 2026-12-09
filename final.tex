@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+% Final project report. Builds on the exploratory paper (a1.tex) but does not include it.
+% Build: latexmk -pdf -outdir=build final.tex
+\usepackage[margin=0.55in]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage[font=small]{caption}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\allowdisplaybreaks
+
+\setlength{\parskip}{2pt}
+\setlist{nosep,leftmargin=1.1em}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\titleformat*{\section}{\normalsize\bfseries}
+\titleformat*{\subsection}{\small\bfseries}
+\setlength{\columnsep}{0.25in}
+\setlength{\emergencystretch}{1.5em}
+
+% Appendix figures that are not floats: the plot sits under the text, the caption may run on.
+\newcommand{\inlinefig}[3]{%
+  \par\medskip\noindent\includegraphics[width=\columnwidth]{#1}\par\smallskip
+  \refstepcounter{figure}\label{#2}%
+  \noindent Figure~\thefigure: #3\par\medskip}
+
+% Work still in progress. Remove every \placeholder before submitting.
+\newcommand{\placeholder}[1]{\par\noindent\fcolorbox{orange}{orange!10}{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Placeholder.} #1}}\par}
+
+\begin{document}
+\small  % whole report, as in the exploratory paper
+\twocolumn[{%
+\begin{center}
+{\large\bfseries Fair Influence Blocking Under Unequal Receptiveness}\\[2pt]
+{\normalsize Rachel Kan, Matthew Zhang}\\[1pt]
+{\footnotesize CS/INFO 6850 final project, Fall 2026}
+\end{center}
+\input{sections/final_abstract}
+\vspace{6pt}
+}]
+
+\section{Introduction}\label{sec:intro}
+\input{sections/final_intro}
+
+\section{Model and objectives}\label{sec:model}
+\input{sections/final_model}
+
+\section{Methods and experimental setup}\label{sec:setup}
+\input{sections/final_setup}
+
+\section{Core results over many networks}\label{sec:core}
+\input{sections/final_core}
+
+\section{What drives the cost of fairness}\label{sec:drivers}
+
+\subsection{Homophily}\label{sec:homophily}
+\input{sections/homophily}
+
+\subsection{Where the rumor starts}\label{sec:rumor}
+\input{sections/final_rumor}
+
+\subsection{Other parameters and the parity penalty}\label{sec:params}
+\input{sections/final_params}
+
+\section{Diversity constraints}\label{sec:notions}
+\input{sections/final_notions}
+
+\section{A better analytic model: the yield matrix}\label{sec:yield}
+\input{sections/final_yield}
+
+\section{How far is greedy from optimal?}\label{sec:brute}
+\input{sections/brute_force}
+
+\section{A real network: political blogs}\label{sec:polblogs}
+\input{sections/polblogs}
+
+\section{Many communities: email-Eu-core}\label{sec:email}
+\input{sections/final_email}
+
+\section{Discussion}\label{sec:discussion}
+\input{sections/final_discussion}
+
+\clearpage
+\appendix
+\section{Figures}\label{app:figures}
+\input{sections/final_figures}
+\input{sections/homophily_figures}
+\input{sections/final_goals_figures}
+
+\section*{AI use}
+We used Claude to help plan the experiments, write and test the simulation code, check the draft against the assignment requirements, fix \LaTeX{} formatting and edit wording.
+We checked all AI-suggested text and code ourselves. The models, analysis and conclusions in this report are our own.
+
+\begin{thebibliography}{9}
+\bibitem{exploratory} R.~Kan, M.~Zhang. Fairness in influence blocking: from cascades to equitable misinformation mitigation. CS/INFO 6850 exploratory paper, Cornell University, 2026.
+\bibitem{kleinberg} J.~Kleinberg. Cascading behavior in networks: algorithmic and economic issues. In \emph{Algorithmic Game Theory}, Ch.~24, Cambridge Univ.\ Press, 2007.
+\bibitem{fwrrs} A.~Saxena, C.~Guti\'errez Bierbooms, M.~Pechenizkiy. Fairness-aware fake news mitigation using counter information propagation. \emph{Applied Intelligence} 53:27483--27504, 2023.
+\bibitem{cicmb} A.~Saxena, H.~Saxena, R.~Gera. Competitive influence propagation and fake news mitigation in the presence of strong user bias. arXiv:2011.04857, 2020.
+\bibitem{welfare} A.~Rahmattalabi et al. Fair influence maximization: a welfare optimization approach. \emph{AAAI}, 2021.
+\bibitem{tsang} A.~Tsang, B.~Wilder, E.~Rice, M.~Tambe, Y.~Zick. Group-fairness in influence maximization. In \emph{Proc.\ IJCAI}, pp.~5997--6005, 2019.
+\bibitem{emaileu} H.~Yin, A.~R.~Benson, J.~Leskovec, D.~F.~Gleich. Local higher-order graph clustering. In \emph{Proc.\ KDD}, pp.~555--564, 2017.
+\bibitem{fang} Q.~Fang, J.~Shi, X.~Rui, J.~Zhang, Z.~Wang. Scalable fair influence blocking maximization via approximately monotonic submodular optimization. arXiv:2601.22584, 2026.
+\bibitem{polblogs} L.~A.~Adamic, N.~Glance. The political blogosphere and the 2004 U.S.\ election: divided they blog. In \emph{Proc.\ 3rd International Workshop on Link Discovery (LinkKDD)}, pp.~36--43, 2005.
+\bibitem{zachary} W.~W.~Zachary. An information flow model for conflict and fission in small groups. \emph{Journal of Anthropological Research} 33(4):452--473, 1977.
+\end{thebibliography}
+\end{document}

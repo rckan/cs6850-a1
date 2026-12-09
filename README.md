@@ -38,7 +38,10 @@ pip install -r requirements.txt
 pytest
 ```
 
-Build the paper with `latexmk -pdf -outdir=build a1.tex` (or LaTeX Workshop).
+Build the exploratory paper with `latexmk -pdf -outdir=build a1.tex` and the final
+report with `latexmk -pdf -outdir=build final.tex` (or LaTeX Workshop). The final
+report's own sections are `sections/final_*.tex`, plus `homophily`, `brute_force`
+and `polblogs`; `a1.tex` is the submitted exploratory paper and should not change.
 
 ## Working together
 

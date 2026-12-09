@@ -1,0 +1,10 @@
+% Final report: appendix figures for DC, the yield-matrix model, email-Eu-core and the
+% brute-force check of welfare/DC. \input from final.tex after sections/homophily_figures.
+
+\inlinefig{figures/dc_sweep.pdf}{fig:dc}{Diversity constraints (Section~\ref{sec:notions}), $k=10$. Left: price of fairness against $\mu_L$ ($\mu_H=0.8$). Middle: worst group's rate. Right: trade-off at $\mu_L=0.3$, one point per method. DC greedy guarantees each group its size share's own rate. Top: \emph{saved}; bottom: \emph{converted}. $20$ networks (the acceptance sweep's), $95\%$ CIs.}
+
+\inlinefig{figures/yield_matrix.pdf}{fig:yield}{Yield-matrix model (Section~\ref{sec:yield}): worst-first's measured price of fairness against the predictions of the yield matrix (first-seed and budget-$k$ calibrations) and the ceiling model $w_H+q\,w_L$. Left: homophily sweep at $\mu_L=0.3$. Right: acceptance sweep at $p_{out}/p_{in}=0.2$. Top: \emph{saved}; bottom: \emph{converted}. Models are calibrated on each network's training realizations. $20$ networks per point, $95\%$ CIs.}
+
+\inlinefig{figures/email_eu_fragility.pdf}{fig:email}{Maximin on email-Eu-core (Section~\ref{sec:email}), $k=10$, $\mu_L=0.3$. Groups are $H/L$, then the $m$ largest departments with the rest merged (number of groups, mean infected in parentheses), up to all $42$ departments. Left: worst group's rate. Right: total blocked. $20$ draws of $L$ departments, rumor seeds and realizations; $95\%$ CIs.}
+
+\inlinefig{figures/brute_force_small_welfare_dc.pdf}{fig:brute-welfare}{Greedy vs.\ exhaustive optimum for the objectives of Section~\ref{sec:notions} (same instances as Fig.~\ref{fig:brute}). Welfare panels: optimum minus greedy's $W_\alpha$ per exposed node, over instances where greedy gives a positive rate to as many groups as the optimum (Rachel's score). DC panel: greedy's total over the best feasible set's total. Solid: karate club; dashed: SBM. $10$ instances per graph, $95\%$ CIs.}

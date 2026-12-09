@@ -1,0 +1,23 @@
+% Final report: methods and the shared experimental protocol. \input from final.tex.
+
+\textbf{Methods.} Every method spends exactly $k$ seeds. The greedy methods pick them from the $50$ highest-degree nodes in each group, excluding rumor seeds.
+\begin{itemize}
+\item \emph{Total greedy} maximizes total blocking $B$. It is the fairness-blind reference.
+\item \emph{DP greedy} maximizes $F_\lambda$ with $\lambda=2$ (strict parity) unless stated otherwise. \emph{$\varepsilon$-DP greedy} uses $\varepsilon=0.05$.
+\item \emph{Worst-first greedy} follows FWRRS: it adds the candidate with the largest gain in the currently worst community's rate and breaks ties by the gain in $B$. Candidates within $0.005$ of the best count as tied, since rates are Monte Carlo means. With random tie-breaking it is \emph{plain maximin}.
+\item \emph{Soft-min greedy} maximizes $\mathbb{M}_\tau$ with $\tau=0.05$.
+\item Two allocation baselines take each group's highest-degree nodes: \emph{analytic} seeding with $k_g\propto E_g/\bar a_g$ (the ceiling model's fair split) and \emph{proportional} seeding with $k_g\propto n_g$.
+\end{itemize}
+Each method is run once per outcome and scored on that outcome. Truth seeds count toward their own group's rate.
+
+\textbf{Base network.} The base setting is that of our exploratory study:
+\begin{itemize}
+\item a two-group stochastic block model with $350$ nodes in $H$ and $150$ in $L$, edge probabilities $p_{in}=0.05$ within groups and $p_{out}=0.01$ across (expected mean degree $\approx16.5$);
+\item IC probability $p=0.08$ and $5$ uniformly random rumor seeds, which reach about $43\%$ of nodes;
+\item $\mu_H=0.8$, $\sigma=0.1$, and, unless varied, $\mu_L=0.3$ and $k=10$.
+\end{itemize}
+Seeds are chosen on $100$ sampled realizations and evaluated on $200$ others.
+
+\textbf{Many networks.} Each \emph{draw} is an independent network with its own rumor seeds, acceptance noise and realizations. All methods run on the same draws, so comparisons between methods are paired, and experiments on the base network share the same $20$ draws. We report means over the $20$ draws with $95\%$ $t$-intervals.
+
+The \emph{price of fairness} (PoF) is total greedy's total divided by the method's, computed on each draw and then averaged. A PoF of $1$ means no cost, and $1.5$ means total greedy blocks $50\%$ more. All figures are in Appendix~\ref{app:figures}, and every number has a table next to its figure in \texttt{figures/*.md}.
