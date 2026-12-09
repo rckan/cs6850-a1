@@ -2,7 +2,7 @@
 % Full proofs and machine checks: docs/propositions.md, tests/test_propositions.py,
 % tests/test_pareto_ceiling.py. Empirical checks: experiments/parity_theory_checks.py.
 
-This section explains two findings of the simulations: greedy works well although it has no guarantee here, and strict parity levels down while maximin and welfare do not. Every result is also checked numerically, by exact computation on small graphs.
+This section explains two findings of the simulations: greedy works well although it has no guarantee here, and strict parity levels down while maximin and welfare do not. Propositions~\ref{prop:full}--\ref{prop:break} are also checked by exact computation on small graphs, and Propositions~\ref{prop:pareto}--\ref{prop:dc} are compared with the simulations (Section~\ref{sec:notions} and the end of this section).
 
 \subsection{Rejection is what breaks submodularity}
 
@@ -16,29 +16,33 @@ Greedy's $1-1/e$ guarantee needs a monotone submodular objective \cite{nemhauser
 
 \emph{Proof.} Write $T^N_S(v)$, $T^P_S(v)$ for the step at which $v$ becomes rumor or truth under truth seeds $S$ ($\infty$ if never). We prove by induction on $t$:
 (b$_t$) if $T^P_S(v)\le t$ then $T^P_{S'}(v)\le T^P_S(v)$; and (a$_t$) if $T^N_{S'}(v)\le t$ then $T^N_S(v)\le T^N_{S'}(v)$.
-At $t=0$ the active nodes are the seeds: $T^P_S(v)=0$ means $v\in S\subseteq S'$, and $T^N=0$ means $v\in S_N$ under both.
-(b$_t$), proved first: let $T^P_S(v)=t>0$, so $v$ accepts, has a live edge from some $u$ with $T^P_S(u)=t-1$, and is inactive under $S$ before step $t$. By (b$_{t-1}$), $T^P_{S'}(u)\le t-1$, so under $S'$ the truth reaches $v$ at step $s_0=T^P_{S'}(u)+1\le t$. If $v$ is inactive then, it accepts and takes the truth; if it is already truth, fine. If $v$ were already rumor under $S'$ at some $s<s_0\le t$, then by (a$_{t-1}$) $T^N_S(v)\le s<t$, contradicting that $v$ is inactive under $S$ before $t$.
-(a$_t$): let $T^N_{S'}(v)=t$, so some $u$ with $T^N_{S'}(u)=t-1$ has a live edge to $v$, and $v$ does not take the truth at step $t$ under $S'$. By (a$_{t-1}$), $T^N_S(u)\le t-1$, so under $S$ the rumor reaches $v$ at $s_1=T^N_S(u)+1\le t$ unless $v$ is already active. If $v$ is already rumor under $S$, $T^N_S(v)<s_1\le t$. If $v$ is truth under $S$ by step $s_1\le t$ (earlier, or at $s_1$ because the truth arrives too and $v$ accepts), then by (b$_t$) $T^P_{S'}(v)<\infty$, so $v$ ends truth under $S'$, contradicting $T^N_{S'}(v)=t$. Otherwise $v$ becomes rumor at $s_1\le t$.
-So $T^N_{S'}(v)<\infty\Rightarrow T^N_S(v)<\infty$ and $T^P_S(v)<\infty\Rightarrow T^P_{S'}(v)<\infty$. Exposure does not depend on $S_P$, so saved (exposed and not rumor) and converted (exposed and truth) can only grow, and expectations over worlds keep this. \hfill$\square$
+
+\emph{Base case.} At $t=0$ the active nodes are the seeds: $T^P_S(v)=0$ means $v\in S\subseteq S'$, and $T^N=0$ means $v\in S_N$ under both.
+
+\emph{Step (b$_t$)}, proved first: let $T^P_S(v)=t>0$, so $v$ accepts, has a live edge from some $u$ with $T^P_S(u)=t-1$, and is inactive under $S$ before step $t$. By (b$_{t-1}$), $T^P_{S'}(u)\le t-1$, so under $S'$ the truth reaches $v$ at step $s_0=T^P_{S'}(u)+1\le t$. If $v$ is inactive then, it accepts and takes the truth; if it is already truth, fine. If $v$ were already rumor under $S'$ at some $s<s_0\le t$, then by (a$_{t-1}$) $T^N_S(v)\le s<t$, contradicting that $v$ is inactive under $S$ before $t$.
+
+\emph{Step (a$_t$).} Let $T^N_{S'}(v)=t$, so some $u$ with $T^N_{S'}(u)=t-1$ has a live edge to $v$, and $v$ does not take the truth at step $t$ under $S'$. By (a$_{t-1}$), $T^N_S(u)\le t-1$, so under $S$ the rumor reaches $v$ at $s_1=T^N_S(u)+1\le t$ unless $v$ is already active. If $v$ is already rumor under $S$, $T^N_S(v)<s_1\le t$. If $v$ is truth under $S$ by step $s_1\le t$ (earlier, or at $s_1$ because the truth arrives too and $v$ accepts), then by (b$_t$) $T^P_{S'}(v)<\infty$, so $v$ ends truth under $S'$, contradicting $T^N_{S'}(v)=t$. Otherwise $v$ becomes rumor at $s_1\le t$.
+
+\emph{Conclusion.} $T^N_{S'}(v)<\infty\Rightarrow T^N_S(v)<\infty$ and $T^P_S(v)<\infty\Rightarrow T^P_{S'}(v)<\infty$. Exposure does not depend on $S_P$, so saved (exposed and not rumor) and converted (exposed and truth) can only grow, and expectations over worlds keep this. \hfill$\square$
 
 The claim was also checked exhaustively on $300$ random $7$-node worlds, for every seed set.
 
 So greedy never loses value by adding a seed; with rejection it loses only its approximation guarantee. With rejection, truth cannot pass through a rejecting node, and a rejecting node can be saved only by \emph{shielding}: blocking every rumor path into it. Coverage is an OR over seeds; shielding is an AND. That makes seeds complements.
 
-\proplabel{prop:break}\textbf{Proposition~\theprop\ (rejection breaks submodularity).} \emph{(a) Saved, at every $p$. Let $K$ rumor seeds each be adjacent to $x$ and $y$, and let $v$, with acceptance $a_v$, be adjacent to $x$ and $y$. With $\pi =1-(1-p)^K$ and $f$ the expected number saved,}
+\proplabel{prop:break}\textbf{Proposition~\theprop\ (rejection breaks submodularity).} \emph{(a) Saved, at every $p$. Let $K$ rumor seeds each be adjacent to $x$ and $y$, and let $v$, with acceptance $a_v$, be adjacent to $x$ and $y$. With $\theta =1-(1-p)^K$ and $f$ the expected number saved,}
 \[
-\bigl[f(\{x,y\})-f(\{x\})\bigr]-\bigl[f(\{y\})-f(\emptyset)\bigr]=\pi \,p^2\,(3\pi -2-2a_v).
+\bigl[f(\{x,y\})-f(\{x\})\bigr]-\bigl[f(\{y\})-f(\emptyset)\bigr]=\theta \,p^2\,(3\theta -2-2a_v).
 \]
 \emph{So for every $p\in(0,1]$ and every $a_v<1/2$, a large enough $K$ violates diminishing returns. (b) Converted, at every $p$. There is a $10$-node graph in which the diminishing-returns margin for converted nodes is exactly $p^{10}>0$.}
 
-\emph{Proof of (a).} Let $A_x$ ($A_y$) be the event that some rumor seed's edge to $x$ ($y$) is live, each with probability $\pi =1-(1-p)^K$; let $e_1,e_2,e_3,e_4$ be the events that $x\to v$, $v\to x$, $y\to v$, $v\to y$ are live (probability $p$ each), and $C$ the event that $v$ accepts. All are independent, and edges into rumor seeds are irrelevant.
-With no truth seeds, $x$ is exposed iff $A_x\lor(A_y e_3 e_2)$, $y$ iff $A_y\lor(A_x e_1 e_4)$, and $v$ iff $A_xe_1\lor A_ye_3$, so $\Pr[v\text{ exposed}]=2\pi p-\pi ^2p^2$.
+\emph{Proof of (a).} Let $A_x$ ($A_y$) be the event that some rumor seed's edge to $x$ ($y$) is live, each with probability $\theta =1-(1-p)^K$; let $e_1,e_2,e_3,e_4$ be the events that $x\to v$, $v\to x$, $y\to v$, $v\to y$ are live (probability $p$ each), and $C$ the event that $v$ accepts. All are independent, and edges into rumor seeds are irrelevant.
+With no truth seeds, $x$ is exposed iff $A_x\lor(A_y e_3 e_2)$, $y$ iff $A_y\lor(A_x e_1 e_4)$, and $v$ iff $A_xe_1\lor A_ye_3$, so $\Pr[v\text{ exposed}]=2\theta p-\theta ^2p^2$.
 $f(\emptyset)=0$, and $f(\{x,y\})=\Pr[x\text{ exp}]+\Pr[y\text{ exp}]+\Pr[v\text{ exp}]$, since with $x$ and $y$ both truth the rumor has no path to $v$.
-In $f(\{x\})$, $x$ is saved iff exposed. The rumor reaches $y$ iff $A_y$ (its only other route runs through $v$, which it can reach only through $y$), so $y$ is saved iff $A_xe_1e_4\lnot A_y$, with probability $\pi p^2(1-\pi )$. The truth from $x$ reaches $v$ at step $1$ iff $e_1$, and the rumor can reach $v$ only at step $2$, through $A_ye_3$. So $v$ is saved iff it is exposed and $(e_1\land C)\lor\lnot(A_ye_3)$, with probability $\Pr[A_xe_1\lnot(A_ye_3)]+a_v\Pr[A_ye_3e_1]=\pi p(1-\pi p)+a_v\,\pi p^2$. $f(\{y\})$ is symmetric. Subtracting,
+In $f(\{x\})$, $x$ is saved iff exposed. The rumor reaches $y$ iff $A_y$ (its only other route runs through $v$, which it can reach only through $y$), so $y$ is saved iff $A_xe_1e_4\lnot A_y$, with probability $\theta p^2(1-\theta )$. The truth from $x$ reaches $v$ at step $1$ iff $e_1$, and the rumor can reach $v$ only at step $2$, through $A_ye_3$. So $v$ is saved iff it is exposed and $(e_1\land C)\lor\lnot(A_ye_3)$, with probability $\Pr[A_xe_1\lnot(A_ye_3)]+a_v\Pr[A_ye_3e_1]=\theta p(1-\theta p)+a_v\,\theta p^2$. $f(\{y\})$ is symmetric. Subtracting,
 \[
 \begin{aligned}
-&(2\pi p-\pi^2p^2)-2\bigl[\pi p^2(1-\pi)+\pi p(1-\pi p)+a_v\,\pi p^2\bigr]\\
-&\qquad=\pi\,p^2\,(3\pi-2-2a_v). \qquad\square
+&(2\theta p-\theta^2p^2)-2\bigl[\theta p^2(1-\theta)+\theta p(1-\theta p)+a_v\,\theta p^2\bigr]\\
+&\qquad=\theta\,p^2\,(3\theta-2-2a_v). \qquad\square
 \end{aligned}
 \]
 
@@ -60,7 +64,7 @@ Adding $r_2$ gains $2$ given $\{t,r_1\}$ but $1$ given $\{t\}$. Neither $r_1$ no
 
 At $p=0.08$ and $a_v=0$, $K=14$ suffices. The formula matches exact enumeration of all worlds with our simulator for $K\le3$ and five values of $p$. This construction needs $a_v<1/2$, which most of $L$ meets and most of $H$ does not. Other constructions may break submodularity at higher acceptance, so the $1/2$ is a property of this gadget, not of the model.
 
-The complementarity needs a rejecting node reachable through several separately blockable rumor paths, and at small $p$ its size ($\pi p^2(3\pi -2-2a_v)$ above) is small next to what each seed saves on its own. This is consistent with (though it does not prove) the brute-force finding that total greedy stays near-optimal (Section~\ref{sec:brute}).
+The complementarity needs a rejecting node reachable through several separately blockable rumor paths, and at small $p$ its size ($\theta p^2(3\theta -2-2a_v)$ above) is small next to what each seed saves on its own. This is consistent with (though it does not prove) the brute-force finding that total greedy stays near-optimal (Section~\ref{sec:brute}).
 
 \subsection{When parity levels down, and why welfare cannot}
 
@@ -77,14 +81,18 @@ At $\lambda=\min_c w_c$, $F_\lambda$ is only nondecreasing, so a dominated outco
 \lambda^*=\frac{w_H w_L(\beta_H-\beta_L)}{\beta_H w_L+\beta_L w_H}\;\xrightarrow{\;\beta_H/\beta_L\to\infty\;}\;w_H .
 \]
 
-\emph{Proof.} With $s=k_L$, $F_\lambda$ is linear in $s$ on each side of the equal-rate split $s_{eq}$. For $s\le s_{eq}$ ($H$ leads) its slope is proportional to $-(w_H-\lambda)\beta_H/w_H+(w_L+\lambda)\beta_L/w_L$, positive iff $\lambda>\lambda^*$. For $s\ge s_{eq}$ the slope is proportional to $-(w_H+\lambda)\beta_H/w_H+(w_L-\lambda)\beta_L/w_L<0$. So the maximum is at $s=0$ or $s=s_{eq}$. \hfill$\square$ With whole seeds, the maximizer is $s=0$ or an integer next to $s_{eq}$, so the result holds up to rounding.
+\emph{Proof.} With $s=k_L$, $F_\lambda$ is linear in $s$ on each side of the equal-rate split $s_{eq}$. For $s\le s_{eq}$ ($H$ leads) its slope is proportional to $-(w_H-\lambda)\beta_H/w_H+(w_L+\lambda)\beta_L/w_L$, positive iff $\lambda>\lambda^*$. For $s\ge s_{eq}$ the slope is proportional to $-(w_H+\lambda)\beta_H/w_H+(w_L-\lambda)\beta_L/w_L<0$. So the maximum is at $s=0$ or $s=s_{eq}$. With whole seeds, the maximizer is $s=0$ or an integer next to $s_{eq}$, so the result holds up to rounding. \hfill$\square$
 
 By contrast, the welfare allocation moves continuously with $\alpha$: maximizing $W_\alpha$ in the same model gives $k_g\propto E_g\beta_g^{\alpha/(1-\alpha)}$, the interior allocation derived in our exploratory paper. So in the ceiling model there is no ``loose parity'': the penalty either does nothing or forces exact parity, and any intermediate behaviour of DP greedy comes from what the model leaves out, mainly differences between seeds within a group.
 
-\proplabel{prop:dc}\textbf{Proposition~\theprop\ (diversity constraints).} \emph{In the same model, with $\rho=\beta_H/\beta_L$, require each group to do at least as well as it could on its own with its share of the budget proportional to its number of nodes, $k\,\nu_g$ with $\nu_g=n_g/n$ (the diversity constraints of Tsang et al.~\cite{tsang}; with no spillover this is $k_g\ge k\,\nu_g$). Then the optimum puts exactly $k\,\nu_L$ seeds in $L$, $r_H/r_L=\rho\,\nu_H w_L/(\nu_L w_H)$, and $\mathrm{PoF}_{DC}=1/(\nu_H+\nu_L/\rho)\le 1/\nu_H$. With $s^*=\rho w_L/(w_H+\rho w_L)$ maximin's share of seeds in $L$, $\mathrm{PoF}_{DC}\le w_H+\rho\,w_L$ (maximin's price) if and only if $\nu_L\le s^*$.}
+\proplabel{prop:dc}\textbf{Proposition~\theprop\ (diversity constraints).} \emph{In the same model, let $\rho=\beta_H/\beta_L$ and $\nu_g=n_g/n$. Suppose each group must do at least as well as it could on its own with $k\,\nu_g$ seeds, its share of the budget in proportion to its number of nodes (the diversity constraints of Tsang et al.~\cite{tsang}; with no spillover, this means $k_g\ge k\,\nu_g$). Then the optimum puts exactly $k\,\nu_L$ seeds in $L$, the rate ratio is $r_H/r_L=\rho\,\nu_H w_L/(\nu_L w_H)$, and $\mathrm{PoF}_{DC}=1/(\nu_H+\nu_L/\rho)\le 1/\nu_H$. Moreover, let $s^*=\rho w_L/(w_H+\rho w_L)$ be maximin's share of seeds in $L$. Then $\mathrm{PoF}_{DC}\le w_H+\rho\,w_L$, maximin's price, if and only if $\nu_L\le s^*$.}
 
 \emph{Proof.} The constraints for $H$ and $L$ add up to $k$, so they force $k_L=k\,\nu_L$. Then $r_g=\beta_g k\,\nu_g/E_g$, which gives the ratio, and the total is $k(\beta_H\nu_H+\beta_L\nu_L)$, which gives the price. A split with share $x$ of the seeds in $L$ costs $1/(1-x(1-1/\rho))$, increasing in $x$; at $x=s^*$ this is $w_H+\rho w_L$. So DC ($x=\nu_L$) costs no more than maximin exactly when $\nu_L\le s^*$. \hfill$\square$
 
 If the shares were by exposure instead ($\nu=w$), the rate ratio would stay at $\rho$ and $\mathrm{PoF}_{DC}=1/(w_H+w_L/\rho)\le\min(1/w_H,\,w_H+\rho w_L)$: DC would be cheap precisely because it does not compensate for the receptiveness gap. With node-count shares, what DC does depends on how a group's size compares with how often it is reached. In our SBM, $L$ holds $30\%$ of the nodes but only about $17\%$ of the exposure, so with $\rho=q=\bar a_H/\bar a_L\approx2.7$ at $\mu_L=0.3$ DC gives it $3$ of $10$ seeds, gives a rate ratio of about $1.3$ (against $\rho\approx2.7$ under an exposure-proportional split), and costs about $1.23$, close to maximin's $1.29$ ($3.6$ seeds in $L$). A group that is large but rarely reached ($\nu_L>s^*$) would get more seeds than equal rates need, and DC would cost more than maximin. Section~\ref{sec:notions} shows that spillover makes this prediction fail in simulation.
 
-\textbf{Checks against the simulations.} Greedy is not an exact maximizer, so these are predictions, not consequences. \emph{Proposition~\ref{prop:pareto}:} on converted nodes at $k=10$, DP greedy's outcome is Pareto-dominated by total greedy's or worst-first's in at most $35\%$ of draws for $\lambda\le1$, but in $45$--$95\%$ at $\lambda=8$ (with a margin of $0.005$, below the $\approx0.01$ Monte Carlo noise, so these shares overstate dominance). Although the general threshold is only $w_L\approx0.17$, dominance becomes common only between $\lambda=1$ and $2$, above $w_H\approx0.83$: greedy's outcomes mostly keep $H$ ahead, where $w_H$ is the relevant threshold. \emph{Proposition~\ref{prop:allornothing}:} DP greedy does not jump at $\lambda^*$; its seeds in $L$ rise gradually, in each draw as well as on average, because seeds within a group differ. With $\beta_g$ set to each draw's best single-seed yield in $g$, the model puts $\lambda^*$ at $0.49$--$0.63$, where the switch happens, and predicts the equal-rate split within about $2$ seeds of worst-first in all nine $(\mu_L,k)$ settings. On saved nodes it fails, because it has no cross-group shielding.
+\textbf{Checks against the simulations.} Greedy is not an exact maximizer, so these are predictions, not consequences.
+
+\emph{Proposition~\ref{prop:pareto}.} On converted nodes at $k=10$, DP greedy's outcome is Pareto-dominated by total greedy's or worst-first's in at most $35\%$ of draws for $\lambda\le1$, but in $45$--$95\%$ at $\lambda=8$ (with a margin of $0.005$, below the $\approx0.01$ Monte Carlo noise, so these shares overstate dominance). Although the general threshold is only $w_L\approx0.17$, dominance becomes common only between $\lambda=1$ and $2$, above $w_H\approx0.83$: greedy's outcomes mostly keep $H$ ahead, where $w_H$ is the relevant threshold.
+
+\emph{Proposition~\ref{prop:allornothing}.} DP greedy does not jump at $\lambda^*$; its seeds in $L$ rise gradually, in each draw as well as on average, because seeds within a group differ. With $\beta_g$ set to each draw's best single-seed yield in $g$, the model puts $\lambda^*$ at $0.49$--$0.63$, where the switch happens, and predicts the equal-rate split within about $2$ seeds of worst-first in all nine $(\mu_L,k)$ settings. On saved nodes it fails, because it has no cross-group shielding.
