@@ -13,7 +13,7 @@ Status per result:
 | 1 | Everyone accepts ⇒ saved = converted, monotone submodular | full proof below | exact, 25 random graphs |
 | 2 | Rejection breaks submodularity of saved at every p: the gadget with K rumor seeds violates it for large enough K iff its target has a_v < 1/2 | full proof (closed form) | exact closed form, K = 1, 2, 3, five p values |
 | 2′ | Rejection breaks submodularity of converted | worked example at p = 1, continuity for p near 1 | exact |
-| R | With rejection, saved and converted stay monotone | **not proved** | exhaustive per world, 300 random worlds |
+| R | With rejection, saved and converted stay monotone | full proof (induction on time) | exhaustive per world, 300 random worlds |
 | 3 | F_λ maximizers are Pareto-optimal iff λ < min_c w_c; welfare maximizers always are | full proof | random checks (`test_pareto_ceiling.py`) |
 | 4 | Ceiling model: F_λ is all-or-nothing in λ (threshold λ*), welfare is continuous | full proof | brute force over splits, 2000 random instances |
 | 5 | Ceiling model: diversity constraints keep r_H/r_L = ρ; 1 ≤ PoF_DC ≤ min(1/w_H, PoF_maximin) | full proof | brute force over splits, 2000 random instances |
@@ -147,13 +147,45 @@ violation persists for p near 1 and wall acceptance near 0. **Not shown:** a
 converted gadget that works at every p (the saved gadget's K-rumor-seed trick
 should carry over, but I have not derived or checked it).
 
-## Remark R (monotonicity, checked, not proved)
+## Proposition R (monotonicity with rejection)
 
-With rejection, adding a truth seed never decreased saved or converted in any
-of 300 random 7-node worlds (all 2^6 seed sets each, exhaustively;
-`test_monotone_with_rejection_per_world`). A proof by induction on time seems
-plausible but I did not complete it, so the paper should say "monotone in all
-instances we checked", or Rachel should finish the proof.
+*In every world, for truth seed sets S ⊆ S′ (disjoint from S_N), every node
+that ends rumor under S′ also ends rumor under S, and every node that ends
+truth under S also ends truth under S′. Hence saved and converted counts
+are monotone in S_P, with any acceptances.*
+
+Write ρ_S(v) and τ_S(v) for the step at which v becomes rumor or truth under
+truth seeds S (∞ if never). We show by induction on t:
+
+  (b_t) if τ_S(v) ≤ t then τ_{S′}(v) ≤ τ_S(v);
+  (a_t) if ρ_{S′}(v) ≤ t then ρ_S(v) ≤ ρ_{S′}(v).
+
+*Base.* At t = 0 the active nodes are the seeds: τ_S(v) = 0 means v ∈ S ⊆ S′,
+and ρ = 0 means v ∈ S_N under both.
+
+*Step (b_t), proved first.* Let τ_S(v) = t > 0: v accepts, has a live edge from
+some u with τ_S(u) = t − 1, and is inactive under S before step t. By
+(b_{t−1}), τ_{S′}(u) ≤ t − 1, so under S′ the truth reaches v at step
+s0 = τ_{S′}(u) + 1 ≤ t. If v is inactive then, it accepts and takes the truth
+(the truth wins ties), so τ_{S′}(v) = s0 ≤ t. If v is already truth, also
+fine. If v were already rumor under S′ at some s < s0 ≤ t, then by
+(a_{t−1}) ρ_S(v) ≤ s < t, contradicting that v is inactive under S before t.
+
+*Step (a_t).* Let ρ_{S′}(v) = t: some u with ρ_{S′}(u) = t − 1 has a live edge
+to v, and v does not take the truth at step t under S′. By (a_{t−1}),
+ρ_S(u) ≤ t − 1, so under S the rumor reaches v at s1 = ρ_S(u) + 1 ≤ t, unless v
+is already active. If v is already rumor under S, then ρ_S(v) < s1 ≤ t. If v is
+truth under S by step s1 ≤ t (earlier, or at s1 because the truth arrives
+then too and v accepts), then by (b_t) τ_{S′}(v) ≤ t < ∞, so v ends truth under
+S′, contradicting ρ_{S′}(v) = t. Otherwise v becomes rumor at s1 ≤ t. ∎
+
+The conclusion follows: ρ_{S′}(v) < ∞ ⇒ ρ_S(v) < ∞, and τ_S(v) < ∞ ⇒
+τ_{S′}(v) < ∞. Exposure does not depend on S_P, so saved (exposed and not
+rumor) and converted (exposed and truth) can only grow. Taking expectations
+over worlds keeps monotonicity.
+
+**Checked:** exhaustively on 300 random 7-node worlds, every seed set
+(`test_monotone_with_rejection_per_world`).
 
 ## Proposition 3 (Pareto optimality)
 

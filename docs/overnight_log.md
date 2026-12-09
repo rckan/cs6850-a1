@@ -72,7 +72,7 @@ summary at the top is written last.
    seeds; with one rumor seed it needs p > 2/3, and the K-seed version works
    at every p. The proposition now states this, and the test checks the closed
    form.
-6. **Monotonicity with rejection is reported as checked, not proved**
+6. **Monotonicity with rejection: first only checked, later proved** (02:00, induction on time; Proposition R in docs/propositions.md). Originally reported as checked, not proved
    (exhaustive on 300 random worlds). I could not finish a clean proof.
 7. **Local search design.** Best-improvement single swaps on F_λ (training
    worlds), starting from DP greedy's seeds, until no swap helps (cap 30
