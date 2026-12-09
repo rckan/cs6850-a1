@@ -1,6 +1,6 @@
 % Final report: introduction and related work. \input from final.tex.
 
-Misinformation spreads through social networks as a cascade, and one way to limit it is to seed a competing \emph{truth campaign} at a few influential nodes so that it reaches people before the rumor does. Choosing those $k$ seeds is an influence-blocking problem. Under the Independent Cascade (IC) model it inherits greedy's $1-1/e$ guarantee whenever blocking is monotone and submodular \cite{kleinberg}. Because a fairness-blind campaign tends to protect the groups that are easiest to reach, recent work adds group fairness.
+Misinformation spreads through social networks as a cascade, and one way to limit it is to seed a competing \emph{truth campaign} at a few influential nodes so that it reaches people before the rumor does. Choosing those $k$ seeds is an influence-blocking problem. Under the Independent Cascade (IC) model it inherits greedy's $1-1/e$ guarantee whenever blocking is monotone and submodular \cite{nemhauser,kempe,kleinberg}. Because a fairness-blind campaign tends to protect the groups that are easiest to reach, recent work adds group fairness.
 \begin{itemize}
 \item FWRRS \cite{fwrrs} maximizes the worst community's saved fraction (\emph{maximin}).
 \item Fang et al.\ \cite{fang} ask for \emph{demographic parity} (DP): equal protection rates across groups.
