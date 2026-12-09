@@ -10,7 +10,6 @@ Goal numbers refer to [roadmap.tex](../roadmap.tex).
 |---|---|---|
 | Welfare on Political Blogs | 3 | unassigned (data download blocked here, see docs/overnight_log.md) |
 | Why shielding fails on Political Blogs: synthetic look-alikes (SBM → degree-corrected → rewired blogs) and an $R_L$ sweep (`experiments/shielding_ladder.py`) | 1 | Matthew |
-| Second real network with many communities (e.g. email-Eu-core) for maximin fragility | 1 | Matthew |
 | Final report write-up | – | unassigned |
 
 ## Done

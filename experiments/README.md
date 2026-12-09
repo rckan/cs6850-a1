@@ -110,13 +110,5 @@ compares them with the measured worst-first numbers and the ceiling model. Needs
 those two results files. Two calibrations: first-seed yields (as planned) and
 budget-k yields (per-seed yield of k seeds placed together in g).
 
-### email-Eu-core (goal 1, many communities)
-
-`python -m experiments.email_eu_fragility --draws 20` (about 30 min on 8 cores):
-maximin over finer real partitions of SNAP email-Eu-core (H/L, then the m
-largest departments with the rest merged, up to all 42). Each draw picks random
-departments as L (≈30% of members). `graphs.load_email_eu()` reads
-`data/email-Eu-core*.txt.gz` (git-ignored), downloading them on first use.
-
 `brute_force_small` now also finds the optimum for welfare (`metrics.welfare_score`,
 α = 0, −3) and DC and writes a second figure, `brute_force_small_welfare_dc`.
