@@ -1,0 +1,234 @@
+# Propositions for the final report (draft)
+
+Drafted overnight Dec 8–9 by Claude for Rachel to review. Every claim is
+either proved here or marked as checked numerically. Exact checks live in
+`tests/test_propositions.py` (they enumerate every world of small gadgets with
+the real simulator, `fairblock.model.simulate`). Welfare checks are in
+`tests/test_welfare.py`.
+
+Status per result:
+
+| # | Result | Proof | Machine check |
+|---|---|---|---|
+| 1 | Everyone accepts ⇒ saved = converted, monotone submodular | full proof below | exact, 25 random graphs |
+| 2 | Rejection breaks submodularity of saved, at every p, iff a gadget node has a_v < 1/2 | full proof (closed form) | exact closed form, K = 1, 2, 3, five p values |
+| 2′ | Rejection breaks submodularity of converted | worked example at p = 1, continuity for p near 1 | exact |
+| R | With rejection, saved and converted stay monotone | **not proved** | exhaustive per world, 300 random worlds |
+| 3 | F_λ maximizers are Pareto-optimal iff λ < min_c w_c; welfare maximizers always are | full proof | random checks (`test_pareto_ceiling.py`) |
+| 4 | Ceiling model: F_λ is all-or-nothing in λ (threshold λ*), welfare is continuous | full proof | brute force over splits, 2000 random instances |
+
+What is **not** repeated from the exploratory paper: the F_λ decomposition
+(F = (w_H − λ) r_H + (w_L + λ) r_L when H leads) and the ceiling-model welfare
+allocation k_g ∝ n_g a_g^{α/(1−α)} are already there; 3 and 4 build on them.
+
+## Setting
+
+One world fixes the live directed edges and every node's acceptance coin. Time
+is discrete; seeds are active at step 0; at each step, every node newly
+activated in the previous step tries its live out-edges. An inactive node
+reached by truth takes the truth if it accepts; one reached by the rumor (and
+not taking the truth that step) takes the rumor. Truth wins ties when the
+node accepts. A node that rejects the truth stays inactive and can still be
+reached by the rumor later. Exposed, saved and converted are as in the paper
+(seeds in S_P count as saved and converted when exposed).
+
+Write d(A, v) for the length of a shortest live directed path from a node of
+A to v in the world (∞ if none), ignoring node states.
+
+## Proposition 1 (everyone accepts)
+
+*If a_v = 1 for every node, then in every world a node v ∉ S_N ends in the
+truth state iff d(S_P, v) < ∞ and d(S_P, v) ≤ d(S_N, v), and in the rumor
+state iff d(S_N, v) < d(S_P, v). Hence an exposed node is saved iff it is converted, and
+the expected number saved is a monotone submodular function of S_P.*
+
+**Lemma.** With a ≡ 1, a node v becomes active at step t = min(d(S_P, v),
+d(S_N, v)), in the truth state if d(S_P, v) ≤ d(S_N, v) and in the rumor state
+otherwise.
+
+*Proof of the lemma.* Induction on t. At t = 0 the active nodes are the seeds,
+with the right states (S_P and S_N are disjoint). Suppose the claim holds for
+all steps before t, and let v have min(d_P, d_N) = t, writing d_P = d(S_P, v),
+d_N = d(S_N, v). By induction v is inactive before step t.
+
+- If d_P = t ≤ d_N: the node u before v on a shortest truth path has
+  d(S_P, u) = t − 1 and d(S_N, u) ≥ d_N − 1 ≥ t − 1, so by induction u became
+  truth at step t − 1 and is in the truth front. Its edge to v is live, so
+  truth reaches v at step t; v accepts and truth wins ties, so v takes the truth.
+- If d_N = t < d_P: the node u before v on a shortest rumor path has
+  d(S_N, u) = t − 1 and d(S_P, u) ≥ d_P − 1 > t − 1, so u became rumor at step
+  t − 1 and the rumor reaches v at step t. Truth reaches v at step t only from a
+  node that became truth at step t − 1, i.e. (by induction) one at truth
+  distance t − 1, which would give d_P ≤ t. So only the rumor arrives.
+
+Finally, no node with min(d_P, d_N) > t is reached at step t: the fronts at step
+t − 1 consist of nodes at distance t − 1 from their seed set, so anything they
+reach is at distance ≤ t. ∎
+
+*Proof of Proposition 1.* An exposed node v has d_N < ∞ (exposure is
+d(S_N, v) < ∞, a property of the world alone). By the lemma it is not rumor iff
+d_P ≤ d_N, and then it is truth, so saved = converted. Write
+d_P = min_{s ∈ S_P} d(s, v): v is saved iff some s ∈ S_P has d(s, v) ≤ d_N(v).
+The thresholds d_N(v) do not depend on S_P, so in each world the saved count is
+a coverage function (v is covered by every s within d_N(v) of it), which is
+monotone and submodular. A nonnegative combination over worlds keeps both
+properties. ∎
+
+This is the standard reason greedy has a 1 − 1/e guarantee for blocking under
+COICM, as FWRRS uses. **The point for us is where it breaks:** with rejection,
+a truth node cannot pass the truth through a rejecting node, and a rejecting
+node can be saved only by *shielding*, i.e. by blocking every rumor path into
+it. Coverage is an OR over seeds; shielding is an AND.
+
+## Proposition 2 (rejection breaks submodularity of saved, at every p)
+
+**Gadget.** K rumor seeds n_1..n_K, each adjacent to x and y; one more node v
+adjacent to x and y, with acceptance a_v; x, y accept. Candidate truth seeds:
+x and y. Let q = 1 − (1 − p)^K, the probability that some rumor seed has a live
+edge to x (same for y).
+
+*Claim.* With f the expected number saved,
+
+  [f({x, y}) − f({x})] − [f({y}) − f(∅)] = q p² (3q − 2 − 2 a_v).
+
+So f violates diminishing returns iff a_v < (3q − 2)/2. For every p ∈ (0, 1]
+and every a_v < 1/2, taking K large enough that (1 − p)^K < (1 − 2a_v)/3 gives a
+violation. (At the experiments' p = 0.08 and a_v = 0, K = 14 suffices.)
+
+*Proof.* Let A_x (A_y) be the event that some rumor seed's edge to x (y) is live,
+each with probability q; let e1, e2, e3, e4 be the events that x→v, v→x, y→v,
+v→y are live (probability p each); let C be v's acceptance coin. All are
+independent; edges into rumor seeds are irrelevant.
+
+- Exposure with no truth seeds: x iff A_x ∨ (A_y e3 e2); y iff A_y ∨ (A_x e1 e4);
+  v iff A_x e1 ∨ A_y e3, so P(v exposed) = 2qp − q²p².
+- f(∅) = 0, and f({x, y}) = P(x exp) + P(y exp) + P(v exp), since with both x
+  and y truth, the rumor has no path to v.
+- f({x}): x is saved iff exposed. The rumor reaches y iff A_y (its only other
+  route runs through v, which the rumor can reach only through y), so y is
+  saved iff A_x e1 e4 ¬A_y, probability q p² (1 − q). Truth from x reaches v at
+  step 1 iff e1; the rumor can reach v only at step 2, via A_y e3. So v is saved
+  iff it is exposed and either (e1 ∧ C) or ¬(A_y e3): probability
+  P(A_x e1 ¬(A_y e3)) + a_v P(A_y e3 e1) = qp(1 − qp) + a_v q p².
+- f({y}) is symmetric.
+
+Subtracting, the margin is
+(2qp − q²p²) − 2[q p²(1 − q) + qp(1 − qp) + a_v q p²] = q p² (3q − 2 − 2a_v). ∎
+
+**Checked:** the closed form matches exact enumeration with the simulator for
+K ∈ {1, 2, 3}, p ∈ {0.08, 0.3, 0.6, 0.9, 1}, a_v ∈ {0, 0.3, 0.5, 1} (to 1e-9).
+
+**Meaning.** Low-acceptance nodes are exactly the ones that make the objective
+non-submodular. In our SBM, L's acceptances are drawn around μ_L = 0.3, so most
+of L is below the 1/2 threshold, while H (μ_H = 0.8) is above it. Greedy loses
+its guarantee *because of* the group the fairness constraint is meant to help.
+(Caveat: the threshold 1/2 is for this gadget; other gadgets may need a
+different one, so "a_v < 1/2 somewhere" is sufficient, not necessary, for some
+graph to violate submodularity.)
+
+## Proposition 2′ (converted) — worked example
+
+Rumor seed n reaches v in 3 steps along n–r1–s1–v and n–r2–s2–v; truth
+candidate t reaches v in 4 steps along t–u1–u2–u3–v. Walls s1, s2 reject
+(a = 0); all other nodes accept; p = 1. Exact converted counts:
+
+| S_P | {t} | {t, r1} | {t, r2} | {t, r1, r2} |
+|---|---|---|---|---|
+| converted | 4 | 5 | 5 | 7 |
+| converted, walls accept | 4 | 7 | 7 | 9 |
+
+Adding r2 gains 2 given {t, r1} but 1 given {t}: diminishing returns fails.
+Neither r1 nor r2 can convert v itself (the truth stops at the rejecting
+wall); together they cut every rumor path, so t's slower truth arrives first.
+With accepting walls the same sets satisfy diminishing returns (gains 2 ≤ 3).
+Expected counts are polynomials in p and the wall acceptance, so the strict
+violation persists for p near 1 and wall acceptance near 0. **Not shown:** a
+converted gadget that works at every p (the saved gadget's K-rumor-seed trick
+should carry over, but I have not derived or checked it).
+
+## Remark R (monotonicity, checked, not proved)
+
+With rejection, adding a truth seed never decreased saved or converted in any
+of 300 random 7-node worlds (all 2^6 seed sets each, exhaustively;
+`test_monotone_with_rejection_per_world`). A proof by induction on time seems
+plausible but I did not complete it, so the paper should say "monotone in all
+instances we checked", or Rachel should finish the proof.
+
+## Proposition 3 (Pareto optimality)
+
+Groups c with exposure shares w_c = E_c / E > 0, rates r ∈ [0, 1]^C,
+F_λ(r) = Σ_c w_c r_c − λ (max_c r_c − min_c r_c). Call a feasible rate vector r
+*Pareto-dominated* if some feasible r′ ≥ r componentwise with r′ ≠ r.
+
+*Claim.* (i) If λ < min_c w_c, F_λ is strictly increasing in every
+coordinate, so every maximizer of F_λ over any feasible set is Pareto-optimal.
+(ii) If λ > w_g for some group g, there are feasible sets whose unique F_λ
+maximizer is Pareto-dominated. (iii) Every maximizer of W_α (any α ≤ 1) is
+Pareto-optimal; for α ≤ 0 this needs all rates positive, otherwise W_α = −∞
+everywhere and the statement is vacuous.
+
+*Proof.* (i) Let d ≥ 0, d ≠ 0. The one-sided directional derivative of F_λ at r
+along d is D = Σ_c w_c d_c − λ (max_{c ∈ M} d_c − min_{c ∈ m} d_c), where M and
+m are the sets of groups attaining the max and min of r. Let c* ∈ M attain
+max_{c ∈ M} d_c. Since min_{c ∈ m} d_c ≥ 0 and every term of the sum is ≥ 0,
+D ≥ Σ_{c ≠ c*} w_c d_c + (w_{c*} − λ) d_{c*}. If d_{c*} > 0 this is > 0 because
+λ < w_{c*}; if d_{c*} = 0 then the max term is 0 and D ≥ Σ_c w_c d_c > 0.
+F_λ is piecewise linear, so a positive one-sided derivative along the whole
+segment from r to r + d gives F_λ(r + d) > F_λ(r). A dominated maximizer would
+therefore not be a maximizer.
+(ii) Take r with all rates equal to ρ < 1 and r′ = r + δ e_g with 0 < δ ≤ 1 − ρ.
+Then r′ dominates r and F_λ(r′) − F_λ(r) = (w_g − λ) δ < 0. On the feasible set
+{r, r′}, the unique maximizer is the dominated r.
+(iii) W_α is strictly increasing in each positive rate (∂W/∂r_c = E_c r_c^{α−1} > 0).
+Leximin maximizers are also Pareto-optimal; plain maximin maximizers are only
+weakly Pareto-optimal (raising a non-worst group does not change the min). ∎
+
+**Two groups, H leading.** On the region r_H ≥ r_L (where our methods operate),
+the same argument restricted to that region shows F_λ is strictly increasing
+iff λ < w_H. So **parity can prefer a Pareto-dominated outcome only when
+λ > w_H**, about 0.8 in our SBM. This sharpens the exploratory paper's
+observation that H's weight turns negative past w_H: below w_H strict parity
+can trade H for L but never levels down in the Pareto sense; above it, it can.
+
+**Prediction to check in the λ grid (see overnight log):** DP greedy's (r_H,
+r_L) should be Pareto-dominated by another method on the same draw mainly for
+λ > w_H. Greedy is not an exact maximizer, so this is a prediction, not a
+consequence.
+
+## Proposition 4 (ceiling model: parity is all-or-nothing)
+
+Ceiling model of the paper, below saturation: r_g = β_g k_g / E_g with
+k_H + k_L = k, k_g ≥ 0, and β_H > β_L (yield per seed, e.g. β_g = b a_g). Let
+w_g = E_g / E and assume k is small enough that no cap binds.
+
+*Claim.* The maximizer of F_λ is
+- all seeds in H (total-optimal) if λ < λ*,
+- the equal-rate split (the maximin split of Claim 1) if λ > λ*,
+
+with λ* = w_H w_L (β_H − β_L) / (β_H w_L + β_L w_H). Every intermediate split
+is optimal only at λ = λ* exactly. In contrast, W_α's maximizer moves
+continuously with α (the exploratory paper's k_g ∝ E_g β_g^{α/(1−α)} form).
+
+*Proof.* Parametrize by s = k_L ∈ [0, k]. r_H = β_H (k − s)/E_H decreases and
+r_L = β_L s/E_L increases, and they are equal at a unique s_eq. On [0, s_eq]
+(H leads) F = (w_H − λ) r_H + (w_L + λ) r_L, linear in s with slope
+[−(w_H − λ) β_H / w_H + (w_L + λ) β_L / w_L] / E, which is positive iff
+λ (β_H / w_H + β_L / w_L) > β_H − β_L, i.e. iff λ > λ*. On [s_eq, k] (L leads)
+F = (w_H + λ) r_H + (w_L − λ) r_L with slope
+[−(w_H + λ) β_H / w_H + (w_L − λ) β_L / w_L] / E < 0, since
+(w_H + λ)/w_H ≥ 1 ≥ (w_L − λ)/w_L and β_H > β_L. A function linear on each of the
+two pieces, decreasing on the second, is maximized at s = 0 if the first slope
+is negative and at s = s_eq if positive. ∎
+
+**Numbers.** As β_H/β_L → ∞, λ* → w_H. With β_g = b a_g and the paper's values
+(w_H ≈ 0.82, a_H/a_L ≈ 2.9 at μ_L = 0.3) λ* ≈ 0.21. With the first-seed
+within-group yields of the exploratory paper (β_H/β_L ≈ 15) λ* ≈ 0.59.
+**Check against data:** in the simulated λ grid, DP greedy's seeds in L should
+rise sharply somewhere around λ ≈ 0.2–0.6 if the ceiling model's logic holds;
+a gradual rise means within-group seed differences (which the ceiling model
+leaves out) let parity take intermediate positions.
+
+**Meaning.** In the ceiling model there is no "loose parity": λ either does
+nothing or forces exact parity. Welfare is the objective that offers a
+continuous trade-off. Any intermediate behaviour of DP greedy in simulation
+comes from what the ceiling model leaves out.

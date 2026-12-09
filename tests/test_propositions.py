@@ -147,3 +147,34 @@ def test_all_accept_is_monotone_submodular(seed):
                     continue
                 Ax, Bx = tuple(sorted(A + (x,))), tuple(sorted(B + (x,)))
                 assert f[Bx][0] - f[B][0] <= f[Ax][0] - f[A][0] + 1e-12  # submodular
+
+
+@pytest.mark.parametrize("seed", range(300))
+def test_monotone_with_rejection_per_world(seed):
+    """Saved and converted stay monotone in S_P with rejection, in every single
+    world (so also in expectation). Random graph, live edges and acceptance coins."""
+    rng = random.Random(1000 + seed)
+    n = 7
+    edges = random_instance(rng, n, m=rng.randint(6, 12))
+    live_out = [[] for _ in range(n)]
+    for u, v in edges:
+        if rng.random() < 0.7:
+            live_out[u].append(v)
+        if rng.random() < 0.7:
+            live_out[v].append(u)
+    w = World(live_out, [rng.random() < 0.5 for _ in range(n)])
+    S_N = [0]
+    base = simulate(w, S_N, []) == RUMOR
+    cands = list(range(1, n))
+
+    def counts(S):
+        st = simulate(w, S_N, list(S))
+        saved = [v for v in cands if base[v] and st[v] != RUMOR]
+        return len(saved), sum(st[v] == TRUTH for v in saved)
+
+    f = {S: counts(S) for r in range(len(cands) + 1) for S in itertools.combinations(cands, r)}
+    for S, val in f.items():
+        for x in cands:
+            if x not in S:
+                bigger = f[tuple(sorted(S + (x,)))]
+                assert bigger[0] >= val[0] and bigger[1] >= val[1]
