@@ -40,7 +40,7 @@ DP, $\lambda=2$ & $1.19{\pm}.03$ & $1.69{\pm}.07$ & $2.02{\pm}.08$ & $2.20{\pm}.
 At $\mu_L=0.3$ (Figs.~\ref{fig:maximin-budget} and~\ref{fig:parity-budget}), worst-first's converted PoF falls from $1.56$ at $k=10$ to $1.51$ at $k=20$ and $1.41$ at $k=30$, as the ceiling model predicts for lexicographic maximin. Strict parity falls faster, from $2.20$ through $1.76$ to $1.48$, so the two converge at large budgets.
 \begin{itemize}
 \item \emph{The tie-break matters most at moderate budgets.} Plain maximin (random ties) reaches the same worst rate as worst-first at $k=10$ ($0.143$) but blocks $10\%$ less (PoF $1.73$). By $k=30$ the three methods have similar worst rates (worst-first $0.355$, plain $0.350$, DP $0.345$), and worst-first blocks only $1\%$ more than plain maximin and $4.5\%$ more than DP. On the exploratory network these margins were $9\%$ and $13\%$, so that network overstated them.
-\item \emph{Parity does not plateau.} The ceiling model predicts that DP's total stops growing once $L$ saturates. Instead it keeps rising up to $k=30$ ($0.16$, $0.26$, $0.35$) with $r_H\approx r_L$. $L$'s converted rate passes its mean acceptance ($\approx0.28$) only through the seeds counted in its own rate: at $k=30$ about $28$ of the $30$ seeds are in $L$.
+\item \emph{Parity does not plateau.} The ceiling model predicts that DP's total stops growing once $L$ saturates. Instead it keeps rising up to $k=30$ ($0.16$, $0.26$, $0.35$) with $r_H\approx r_L$. $L$'s converted rate passes its mean acceptance ($\approx0.30$) only through the seeds counted in its own rate: at $k=30$ about $28$ of the $30$ seeds are in $L$.
 \end{itemize}
 
 \subsection{Parity and maximin head to head}\label{sec:compare}
@@ -75,7 +75,7 @@ DP, $\lambda=2$ & $2.4$ & $0.562$ & $0.526$ & $0.044$ & $1.13$ \\
 \end{table}
 
 \begin{itemize}
-\item \emph{Strict parity buys a smaller gap, not a better worst group.} At $\lambda=2$, DP greedy's worst rate ($0.148\pm0.005$) is about the same as worst-first's ($0.143\pm0.004$; paired over draws it is $0.005\pm0.004$ higher, Section~\ref{sec:params}) and soft-min's ($0.146\pm0.003$), at a PoF of $2.20$ against about $1.55$. The extra cost closes the gap from $0.10$ to $0.02$ by holding the receptive group back: $H$'s converted rate falls from $0.24$ under worst-first to $0.16$.
+\item \emph{Strict parity buys a smaller gap, not a better worst group.} At $\lambda=2$, DP greedy's worst rate ($0.148\pm0.005$) is about the same as worst-first's ($0.143\pm0.004$; paired over draws it is $0.005\pm0.004$ higher, \texttt{figures/parity\_lambda\_grid.md}) and soft-min's ($0.146\pm0.003$), at a PoF of $2.20$ against about $1.55$. The extra cost closes the gap from $0.10$ to $0.02$ by holding the receptive group back: $H$'s converted rate falls from $0.24$ under worst-first to $0.16$.
 \item \emph{Loose parity and maximin are the same policy here.} At $\lambda=0.7$, DP greedy is within noise of both maximin methods on all five columns. The choice between the two families matters less than how strict the parity penalty is. At $\lambda=0.6$, parity sits between fairness-blind seeding and maximin: it is cheaper ($1.30$) but its worst rate is clearly lower ($0.132$).
 \item \emph{On saved nodes there is little to choose between.} The maximin methods match total greedy within noise on total and worst rate, and strict parity gives up $0.07$ of total and $0.03$ of worst rate for a smaller gap.
 \end{itemize}

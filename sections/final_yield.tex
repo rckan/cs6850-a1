@@ -4,7 +4,7 @@
 
 The ceiling model gives each group one yield $b\,a_g$ and lets a seed help only its own group. Sections~\ref{sec:core} and~\ref{sec:homophily} showed that this misses shielding on saved nodes, and that it underestimates the converted cost when the groups are separated. Here we replace the single yield with a \emph{yield matrix} $\beta_{gh}$: the expected number of nodes of group $h$ saved (or converted) per truth seed in group $g$. Off-diagonal entries capture spillover. $\beta_{HL}$ includes $H$ seeds that shield $L$.
 
-\textbf{Model.} With $x$ of the $k$ seeds in $L$, group $h$ gets $\min(\beta_{Hh}(k-x)+\beta_{Lh}x,\ \mathrm{cap}_h)$, where $\mathrm{cap}_h=E_h$ for saved and $\bar a_hE_h$ for converted. Ignoring the caps, the rate difference $r_H-r_L$ is linear in $x$. Maximin is free ($x=0$) exactly when
+\textbf{Model.} With $x$ of the $k$ seeds in $L$, group $h$ gets $\min(\beta_{Hh}(k-x)+\beta_{Lh}x,\ \mathrm{cap}_h)$, where $\mathrm{cap}_h=E_h$ for saved and $\bar a_hE_h$ for converted. Ignoring the caps, the rate difference $r_H-r_L$ is linear in $x$. If total blocking alone would seed only $H$ ($\beta_{HH}+\beta_{HL}\ge\beta_{LH}+\beta_{LL}$) and moving seeds to $L$ narrows the rate gap, maximin is free ($x=0$) exactly when
 \[
 \frac{\beta_{HL}}{E_L}\ \ge\ \frac{\beta_{HH}}{E_H},
 \]

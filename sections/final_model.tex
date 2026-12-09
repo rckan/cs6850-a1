@@ -1,7 +1,7 @@
 % Final report: model, outcomes, fairness objectives, properties, ceiling model. \input from final.tex.
 % Adapted from the exploratory paper's sections/setup.tex, parity.tex and maximin.tex.
 
-\textbf{Diffusion with acceptance.} The rumor and the truth spread under the campaign-oblivious IC model \cite{fwrrs}. Each direction of each edge is live independently with probability $p$, shared by both campaigns. Each node $v$ belongs to a group $g(v)\in\{H,L\}$ (high and low receptiveness) and has acceptance
+\textbf{Diffusion with acceptance.} The rumor and the truth spread under the campaign-oblivious IC model \cite{budak,fwrrs}. Each direction of each edge is live independently with probability $p$, shared by both campaigns. Each node $v$ belongs to a group $g(v)\in\{H,L\}$ (high and low receptiveness) and has acceptance
 \[
 a_v=\mathrm{clip}\bigl(\mu_{g(v)}+\sigma z_v,\,0,\,1\bigr),\qquad z_v\sim N(0,1),
 \]

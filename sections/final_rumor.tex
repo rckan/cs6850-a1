@@ -4,7 +4,7 @@
 On Political Blogs (Section~\ref{sec:polblogs}), fairness on saved nodes is not free, and one candidate reason is that half of the rumor seeds start inside $L$. To test this on the SBM, we fix how many of the $5$ rumor seeds start in $L$, from $0$ to $5$, and keep the rest of the base setting. Seeds are otherwise placed uniformly at random, which puts about $1.5$ of the $5$ in $L$. Each value has $20$ draws (Fig.~\ref{fig:rumor}).
 
 \begin{itemize}
-\item \emph{The outbreak shrinks, but its split barely moves.} With every rumor seed in $L$, the rumor reaches $36\%$ of nodes instead of $45\%$, since $L$ is smaller and sparser. $L$'s share of the exposure stays at $0.17$--$0.18$.
+\item \emph{The outbreak shrinks, but its split barely moves.} With every rumor seed in $L$, the rumor reaches $36\%$ of nodes instead of $45\%$ with none in $L$, since $L$ is smaller and sparser. $L$'s share of the exposure stays at $0.17$--$0.18$.
 \item \emph{Saved: shielding survives.} Total greedy's gap widens from $0.06$ to $0.16$, but because $H$'s saved rate rises, not because $L$'s falls ($0.55\to0.59$). Maximin stays nearly free (worst-first $1.00$--$1.02$, soft-min at most $1.04$) and moves at most about two seeds into $L$. Strict parity grows costlier ($1.06\to1.23$), because closing the wider gap takes more seeds in $L$ ($0.7\to6.2$), and its worst rate stays below the other methods'.
 \item \emph{Converted: almost no effect.} Worst-first's PoF drifts from $1.62$ to $1.44$, soft-min's stays at $1.50$--$1.57$ and strict parity's at $2.1$--$2.2$. Worst rates stay within $0.145$--$0.157$.
 \end{itemize}

@@ -230,12 +230,13 @@ Then r′ dominates r and F_λ(r′) − F_λ(r) = (w_g − λ) δ < 0. On the f
 Leximin maximizers are also Pareto-optimal; plain maximin maximizers are only
 weakly Pareto-optimal (raising a non-worst group does not change the min). ∎
 
-**Two groups, H leading.** On the region r_H ≥ r_L (where our methods operate),
-the same argument restricted to that region shows F_λ is strictly increasing
-iff λ < w_H. So **parity can prefer a Pareto-dominated outcome only when
-λ > w_H**, about 0.8 in our SBM. This sharpens the exploratory paper's
-observation that H's weight turns negative past w_H: below w_H strict parity
-can trade H for L but never levels down in the Pareto sense; above it, it can.
+**Two groups, H leading.** *Corrected after review (Dec 9):* the threshold w_H holds only
+when **both** the chosen and the dominating outcome have r_H ≥ r_L (then F_λ is linear,
+(w_H − λ) r_H + (w_L + λ) r_L, on both). If the dominating outcome puts L ahead, the general
+threshold min_c w_c = w_L ≈ 0.17 applies: at w_H = 0.83, λ = 0.5, F_λ prefers (0.5, 0.5)
+(F = 0.500) to (0.51, 0.70) (F = 0.447), though the second is better for both groups. Strict
+parity's overshoot shows such outcomes are feasible in our settings, so the earlier claim
+"parity can prefer a dominated outcome only when λ > w_H" was wrong as stated.
 
 **Prediction to check in the λ grid (see overnight log):** DP greedy's (r_H,
 r_L) should be Pareto-dominated by another method on the same draw mainly for

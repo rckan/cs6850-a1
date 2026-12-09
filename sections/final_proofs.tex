@@ -25,12 +25,12 @@ So $T^N_{S'}(v)<\infty\Rightarrow T^N_S(v)<\infty$ and $T^P_S(v)<\infty\Rightarr
 
 Checked exhaustively on $300$ random $7$-node worlds, for every seed set.
 
-\textbf{Proposition~\ref{prop:break} (rejection breaks submodularity).} \emph{Proof of (a), saved.} Let $A_x$ ($A_y$) be the event that some rumor seed's edge to $x$ ($y$) is live, each with probability $q=1-(1-p)^K$; let $e_1,e_2,e_3,e_4$ be the events that $x\to v$, $v\to x$, $y\to v$, $v\to y$ are live (probability $p$ each), and $C$ the event that $v$ accepts. All are independent, and edges into rumor seeds are irrelevant.
-With no truth seeds, $x$ is exposed iff $A_x\lor(A_y e_3 e_2)$, $y$ iff $A_y\lor(A_x e_1 e_4)$, and $v$ iff $A_xe_1\lor A_ye_3$, so $\Pr[v\text{ exposed}]=2qp-q^2p^2$.
+\textbf{Proposition~\ref{prop:break} (rejection breaks submodularity).} \emph{Proof of (a), saved.} Let $A_x$ ($A_y$) be the event that some rumor seed's edge to $x$ ($y$) is live, each with probability $\pi =1-(1-p)^K$; let $e_1,e_2,e_3,e_4$ be the events that $x\to v$, $v\to x$, $y\to v$, $v\to y$ are live (probability $p$ each), and $C$ the event that $v$ accepts. All are independent, and edges into rumor seeds are irrelevant.
+With no truth seeds, $x$ is exposed iff $A_x\lor(A_y e_3 e_2)$, $y$ iff $A_y\lor(A_x e_1 e_4)$, and $v$ iff $A_xe_1\lor A_ye_3$, so $\Pr[v\text{ exposed}]=2qp-\pi ^2p^2$.
 $f(\emptyset)=0$, and $f(\{x,y\})=\Pr[x\text{ exp}]+\Pr[y\text{ exp}]+\Pr[v\text{ exp}]$, since with $x$ and $y$ both truth the rumor has no path to $v$.
-In $f(\{x\})$, $x$ is saved iff exposed. The rumor reaches $y$ iff $A_y$ (its only other route runs through $v$, which it can reach only through $y$), so $y$ is saved iff $A_xe_1e_4\lnot A_y$, with probability $qp^2(1-q)$. The truth from $x$ reaches $v$ at step $1$ iff $e_1$, and the rumor can reach $v$ only at step $2$, through $A_ye_3$. So $v$ is saved iff it is exposed and $(e_1\land C)\lor\lnot(A_ye_3)$, with probability $\Pr[A_xe_1\lnot(A_ye_3)]+a_v\Pr[A_ye_3e_1]=qp(1-qp)+a_v\,qp^2$. $f(\{y\})$ is symmetric. Subtracting,
+In $f(\{x\})$, $x$ is saved iff exposed. The rumor reaches $y$ iff $A_y$ (its only other route runs through $v$, which it can reach only through $y$), so $y$ is saved iff $A_xe_1e_4\lnot A_y$, with probability $qp^2(1-\pi )$. The truth from $x$ reaches $v$ at step $1$ iff $e_1$, and the rumor can reach $v$ only at step $2$, through $A_ye_3$. So $v$ is saved iff it is exposed and $(e_1\land C)\lor\lnot(A_ye_3)$, with probability $\Pr[A_xe_1\lnot(A_ye_3)]+a_v\Pr[A_ye_3e_1]=qp(1-qp)+a_v\,qp^2$. $f(\{y\})$ is symmetric. Subtracting,
 \[
-(2qp-q^2p^2)-2\bigl[qp^2(1-q)+qp(1-qp)+a_v\,qp^2\bigr]=q\,p^2\,(3q-2-2a_v). \qquad\square
+(2qp-\pi ^2p^2)-2\bigl[qp^2(1-\pi )+qp(1-qp)+a_v\,qp^2\bigr]=\pi \,p^2\,(3\pi -2-2a_v). \qquad\square
 \]
 The closed form matches exact enumeration of all worlds with our simulator for $K\in\{1,2,3\}$, $p\in\{0.08,0.3,0.6,0.9,1\}$ and $a_v\in\{0,0.3,0.5,1\}$ (to $10^{-9}$). The threshold $1/2$ is for this gadget; other graphs may violate submodularity at other acceptances.
 
@@ -48,4 +48,4 @@ converted, walls accept & $4$ & $7$ & $7$ & $9$ \\
 \end{tabular}
 \end{center}
 
-Adding $r_2$ gains $2$ given $\{t,r_1\}$ but $1$ given $\{t\}$. Neither $r_1$ nor $r_2$ can convert $v$ (the truth stops at the wall); together they cut every rumor path, so $t$'s slower truth arrives first. With accepting walls diminishing returns holds ($2\le3$). Expected counts are polynomials in $p$ and the walls' acceptance, so the violation persists for $p$ near $1$ and wall acceptance near $0$. We have not derived a converted example that works at every $p$.
+Adding $r_2$ gains $2$ given $\{t,r_1\}$ but $1$ given $\{t\}$. Neither $r_1$ nor $r_2$ can convert $v$ (the truth stops at the wall); together they cut every rumor path, so $t$'s slower truth arrives first. With accepting walls diminishing returns holds ($2\le3$). For general $p$, enumerating all $2^{20}$ live-edge patterns (walls rejecting) shows that the margin is $1$ in exactly the $2^{10}$ patterns in which the ten edges along $n$--$r_i$--$s_i$--$v$ ($i=1,2$) and $t$--$u_1$--$u_2$--$u_3$--$v$ are live, and $0$ in every other pattern. Its expectation is therefore exactly $p^{10}>0$ for every $p\in(0,1]$.

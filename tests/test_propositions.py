@@ -178,3 +178,28 @@ def test_monotone_with_rejection_per_world(seed):
             if x not in S:
                 bigger = f[tuple(sorted(S + (x,)))]
                 assert bigger[0] >= val[0] and bigger[1] >= val[1]
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("RUN_SLOW"), reason="enumerates 2^20 worlds (~3 min); set RUN_SLOW=1")
+def test_gadget2_margin_is_p10_per_world():
+    """Paper's Proposition 3(b): in every world, the converted margin is 1 iff the ten
+    edges on the three paths are live, else 0; so its expectation is p^10 for every p."""
+    n, edges = G2["n"], G2["edges"]
+    directed = edges + [(v, u) for u, v in edges]
+    path = {(0, 1), (1, 3), (3, 5), (0, 2), (2, 4), (4, 5), (6, 7), (7, 8), (8, 9), (9, 5)}
+    acc = [True] * n
+    acc[3] = acc[4] = False
+    for live in itertools.product((0, 1), repeat=len(directed)):
+        lo = [[] for _ in range(n)]
+        for (u, v), b in zip(directed, live):
+            if b:
+                lo[u].append(v)
+        w = World(lo, acc)
+        base = simulate(w, [0], []) == RUMOR
+
+        def conv(S):
+            st = simulate(w, [0], S)
+            return sum(1 for x in range(1, n) if base[x] and st[x] == TRUTH)
+
+        margin = (conv([6, 1, 2]) - conv([6, 1])) - (conv([6, 2]) - conv([6]))
+        assert margin == (1 if all(b for e, b in zip(directed, live) if e in path) else 0)

@@ -1,0 +1,33 @@
+% Final report: how much of L's rate is its own truth seeds. \input from final.tex inside Section "Core results".
+% Numbers: figures/nonseed_rates.md. Regenerate: python -m experiments.nonseed_rates (--plot-only).
+
+Truth seeds count toward their own group's rate when they are exposed (Section~\ref{sec:setup}). With about $39$ exposed nodes in $L$ on the base network, each exposed seed placed in $L$ adds roughly $0.025$ to $r_L$ by itself. We therefore split $L$'s rate into the seeds' own share, $\sum_{v\in S_P\cap L}\Pr[v\text{ exposed}]/E_L$, and the rest, the \emph{non-seed rate}, on the same draws and test realizations as Table~\ref{tab:compare} (Table~\ref{tab:nonseed}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\hline
+Method & Seeds in $L$ & $r_L$ & Seeds' share & Non-seed \\
+\hline
+Total greedy & $0$ & $0.077$ & $0$ & $0.077$ \\
+Worst-first & $8.1$ & $0.143$ & $0.078$ & $0.065$ \\
+Soft-min & $8.0$ & $0.146$ & $0.078$ & $0.067$ \\
+DP, $\lambda=0.7$ & $7.8$ & $0.145$ & $0.077$ & $0.067$ \\
+DP, $\lambda=0.9$ & $10$ & $0.157$ & $0.097$ & $0.060$ \\
+DP, $\lambda=2$ & $10$ & $0.152$ & $0.094$ & $0.058$ \\
+Welfare, $\alpha=-7$ & $8.2$ & $0.148$ & $0.081$ & $0.067$ \\
+\hline
+\end{tabular}
+\caption{$L$'s converted rate split into its truth seeds' own share and the rest, $k=10$, $\mu_L=0.3$, mean over the same $20$ networks as Table~\ref{tab:compare}. $95\%$ CIs are at most $\pm0.004$ (\texttt{figures/nonseed\_rates.md}).}
+\label{tab:nonseed}
+\end{table}
+
+\begin{itemize}
+\item \emph{On converted nodes, the fair methods' gain for $L$ is their own seeds.} Every fair method raises $r_L$ only through the seeds it places in $L$; on the rest of $L$ it does slightly \emph{worse} than fairness-blind seeding (non-seed rate $0.058$--$0.067$ against $0.077$; paired over draws, worst-first is $0.012\pm0.002$ lower). This holds across the $\lambda$ sweep's settings (three $\mu_L$, three budgets): no method or objective, including welfare, raises the non-seed rate by more than $0.005$ over total greedy, and worst-first and DP greedy at $\lambda\ge0.7$ lower it in every setting, by up to $0.059$. A seed in $L$ believes the truth by definition, but few of the nodes it reaches accept it, and moving seeds out of $H$ gives up the conversions those seeds made in $L$.
+\item \emph{So the converted price of fairness buys seeds, not persuasion.} Worst-first's PoF of $1.56$ pays for placing about $8$ seeds in $L$, of which about $3$ are exposed on average and so count toward its rate. None of our methods raises $L$'s non-seed converted rate; a criterion that excluded seeds would need methods that target that rate directly, or a different intervention.
+\item \emph{On saved nodes the effect is small.} The seeds' own share is at most $0.07$ in every setting. Maximin and welfare match total greedy on the rest of $L$ (within $0.02$), while strict parity ($\lambda\ge2$) lowers it by up to $0.11$.
+\end{itemize}
+
+The same split applies to Political Blogs, where it likely explains why maximin achieves little there (Section~\ref{sec:polblogs}): $L$ has several times more exposed nodes than on the SBM, so each seed placed in $L$ adds far less to its rate.
