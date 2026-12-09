@@ -32,7 +32,7 @@ DP, $\lambda=2$ & $1.19{\pm}.03$ & $1.69{\pm}.07$ & $2.02{\pm}.08$ & $2.20{\pm}.
 \begin{itemize}
 \item \emph{Saved: maximin costs nothing at any acceptance gap.} Worst-first and soft-min greedy stay at PoF $1.00$--$1.01$, against the ceiling model's $1.75$ at $\mu_L=0.15$. At $\mu_L=0.3$, total greedy places no seeds in $L$, yet $L$'s saved rate is $0.56$, the same as under worst-first ($0.56$). Seeds in $H$ cut the rumor's paths into $L$, so fairness-blind seeding is already close to maximin. Strict parity costs $1.04$--$1.13$, and on saved nodes it lowers the worst rate ($0.53$ vs.\ $0.56$), so it is dominated.
 \item \emph{Converted: maximin is costly, and costlier than the ceiling model predicts.} Worst-first's PoF rises from $1.13$ to $1.76$ as $\mu_L$ falls. It exceeds the model at every $\mu_L$ except $0.15$, where the two agree. It is above the model even at equal means ($1.13$ vs.\ $1.00$), because $L$ is smaller and sparser, so its seeds convert fewer nodes whatever the acceptance. On the exploratory network, worst-first's $1.35$ at $\mu_L=0.3$ matched the model's prediction there. Over $20$ networks it is $1.56\pm0.08$, so that match was specific to that network.
-\item \emph{No sign that low acceptance compounds.} We had hypothesized that a resistant group also forwards the truth less, so the real cost would outgrow $a_H/a_L$. Instead, the ratio of measured to predicted PoF is $1.13$--$1.21$ from $\mu_L=0.8$ to $0.3$ and falls to $1.01$ at $0.15$. It does not grow as the acceptance gap widens. The excess cost comes from structure that the model leaves out, not from acceptance.
+\item \emph{No sign that low acceptance compounds.} We had hypothesized that a resistant group also forwards the truth less, so the real cost would outgrow $a_H/a_L$. Instead, the ratio of measured to predicted PoF is $1.13$--$1.21$ from $\mu_L=0.8$ to $0.3$ and falls to $1.01$ at $0.15$. It does not grow as the acceptance gap widens. The excess cost comes from structure that the model leaves out rather than acceptance.
 \item \emph{The model's own allocation is cheap but not fair.} Analytic seeding ($3.75$ seeds in $L$ on average) has a converted PoF of only $1.12$ at $\mu_L=0.3$, but lifts $L$'s rate to $0.118$, against $0.143$ for worst-first, and leaves a gap of $0.23$. Proportional seeding behaves the same way. Fairness takes about $8$ of $10$ seeds in $L$, twice the model's split.
 \end{itemize}
 
@@ -70,12 +70,12 @@ Soft-min & $0.2$ & $0.626$ & $0.561$ & $0.079$ & $1.01$ \\
 DP, $\lambda=2$ & $2.4$ & $0.562$ & $0.526$ & $0.044$ & $1.13$ \\
 \hline
 \end{tabular}
-\caption{Parity and maximin at $k=10$, $\mu_L=0.3$, mean over the same $20$ networks. $95\%$ CIs are at most $\pm0.02$ for totals, $\pm0.005$ for worst rates and $\pm0.10$ for PoF (\texttt{figures/compare\_multidraw.md}).}
+\caption{Parity and maximin at $k=10$, $\mu_L=0.3$, mean over the same $20$ networks. $95\%$ CIs are at most $\pm0.02$ for totals, $\pm0.005$ for worst rates and $\pm0.10$ for PoF.}
 \label{tab:compare}
 \end{table}
 
 \begin{itemize}
-\item \emph{Strict parity buys a smaller gap, not a better worst group.} At $\lambda=2$, DP greedy's worst rate ($0.148\pm0.005$) is about the same as worst-first's ($0.143\pm0.004$; paired over draws it is $0.005\pm0.004$ higher, \texttt{figures/parity\_lambda\_grid.md}) and soft-min's ($0.146\pm0.003$), at a PoF of $2.20$ against about $1.55$. The extra cost closes the gap from $0.10$ to $0.02$ by holding the receptive group back: $H$'s converted rate falls from $0.24$ under worst-first to $0.16$.
+\item \emph{Strict parity buys a smaller gap, not a better worst group.} At $\lambda=2$, DP greedy's worst rate ($0.148\pm0.005$) is about the same as worst-first's ($0.143\pm0.004$; paired over draws it is $0.005\pm0.004$ higher) and soft-min's ($0.146\pm0.003$), at a PoF of $2.20$ against about $1.55$. The extra cost closes the gap from $0.10$ to $0.02$ by holding the receptive group back: $H$'s converted rate falls from $0.24$ under worst-first to $0.16$.
 \item \emph{Loose parity and maximin are the same policy here.} At $\lambda=0.7$, DP greedy is within noise of both maximin methods on all five columns. The choice between the two families matters less than how strict the parity penalty is. At $\lambda=0.6$, parity sits between fairness-blind seeding and maximin: it is cheaper ($1.30$) but its worst rate is clearly lower ($0.132$).
 \item \emph{On saved nodes there is little to choose between.} The maximin methods match total greedy within noise on total and worst rate, and strict parity gives up $0.07$ of total and $0.03$ of worst rate for a smaller gap.
 \end{itemize}
