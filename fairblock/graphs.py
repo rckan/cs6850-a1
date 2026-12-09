@@ -15,6 +15,8 @@ import numpy as np
 
 DATA = Path(__file__).resolve().parent.parent / "data"  # downloads cached here (git-ignored)
 POLBLOGS_URL = "https://websites.umich.edu/~mejn/netdata/polblogs.zip"
+EMAIL_EU_URL = "https://snap.stanford.edu/data/"
+EMAIL_EU_FILES = ("email-Eu-core.txt.gz", "email-Eu-core-department-labels.txt.gz")
 
 
 def two_group_sbm(n_high, n_low, p_in, p_out, seed=None):
@@ -209,3 +211,37 @@ def rewire_within_blocks(G, groups, swaps_per_edge=10, seed=None):
     G2.add_edges_from(edges)
     return G2, groups.copy()
 
+
+def load_email_eu():
+    """SNAP email-Eu-core: emails between members of a European research institution,
+    labelled by department (42 departments). Largest component, links made undirected.
+    Returns (G, departments) with departments[v] an int; H/L is assigned per
+    department by the experiment (see experiments.email_eu_fragility). Files are
+    read from data/, downloaded on first use if possible.
+    """
+    import gzip
+
+    DATA.mkdir(exist_ok=True)
+    for name in EMAIL_EU_FILES:
+        path = DATA / name
+        if not path.exists():
+            try:
+                with urllib.request.urlopen(EMAIL_EU_URL + name, timeout=60) as r:
+                    path.write_bytes(r.read())
+            except OSError as e:
+                raise RuntimeError(
+                    f"could not download {EMAIL_EU_URL + name} ({e}). Download it by hand, e.g.\n"
+                    f"  curl -L -o {path} {EMAIL_EU_URL + name}"
+                ) from e
+    edges = gzip.open(DATA / EMAIL_EU_FILES[0], "rt").read().split()
+    labels = gzip.open(DATA / EMAIL_EU_FILES[1], "rt").read().split()
+    dept = {int(labels[i]): int(labels[i + 1]) for i in range(0, len(labels), 2)}
+    G = nx.Graph()
+    G.add_edges_from((int(edges[i]), int(edges[i + 1])) for i in range(0, len(edges), 2))
+    G.remove_edges_from(nx.selfloop_edges(G))
+    cc = sorted(max(nx.connected_components(G), key=len))
+    index = {v: i for i, v in enumerate(cc)}
+    H = nx.Graph()
+    H.add_nodes_from(range(len(cc)))
+    H.add_edges_from((index[u], index[v]) for u, v in G.subgraph(cc).edges)
+    return H, np.array([dept[v] for v in cc])
