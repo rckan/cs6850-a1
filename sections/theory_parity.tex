@@ -1,0 +1,56 @@
+% DRAFT (Claude, overnight Dec 8-9) for Rachel's review. Not \input from a1.tex yet.
+% Full proofs and machine checks: docs/propositions.md, tests/test_propositions.py,
+% tests/test_pareto_ceiling.py. Empirical checks: experiments/parity_theory_checks.py.
+
+This section explains two findings of the simulations: greedy works well although it has no guarantee here, and strict parity levels down while maximin and welfare do not.
+
+\subsection{Rejection is what breaks submodularity}
+
+Greedy's $1-1/e$ guarantee needs a monotone submodular objective \cite{kleinberg}. We show that in our model, acceptance below $1$ is exactly what breaks submodularity, and that it breaks most easily at the low-acceptance nodes fairness is meant to help. Fix a world (live edges and acceptance coins) and write $d(A,v)$ for the length of a shortest live path from $A$ to $v$, ignoring node states.
+
+\textbf{Proposition 1 (full acceptance).} \emph{If $a_v=1$ for all $v$, then in every world $v\notin S_N$ ends in the truth state iff $d(S_P,v)\le d(S_N,v)$ and $d(S_P,v)<\infty$, and in the rumor state iff $d(S_N,v)<d(S_P,v)$. Hence saved $=$ converted, and the expected number saved is monotone and submodular in $S_P$.}
+
+\emph{Proof sketch.} By induction on $t$, $v$ is activated at step $t=\min(d(S_P,v),d(S_N,v))$, by the truth if $d(S_P,v)\le d(S_N,v)$: the predecessor $u$ of $v$ on a shortest path from the winning side has the same ordering of distances one step earlier, so it is in that side's front at step $t-1$, and truth wins ties. An exposed node ($d(S_N,v)<\infty$) is therefore saved iff some seed $s\in S_P$ has $d(s,v)\le d(S_N,v)$. The thresholds $d(S_N,v)$ do not depend on $S_P$, so in each world the saved count is a coverage function, which is monotone and submodular; so is its expectation. \hfill$\square$
+
+With rejection, truth cannot pass through a rejecting node, and a rejecting node can be saved only by \emph{shielding}: blocking every rumor path into it. Coverage is an OR over seeds; shielding is an AND. That makes seeds complements.
+
+\textbf{Proposition 2 (rejection breaks submodularity at every $p$).} \emph{Let $K$ rumor seeds each be adjacent to $x$ and $y$, and let $v$, with acceptance $a_v$, be adjacent to $x$ and $y$. With $q=1-(1-p)^K$ and $f$ the expected number saved,}
+\[
+\bigl[f(\{x,y\})-f(\{x\})\bigr]-\bigl[f(\{y\})-f(\emptyset)\bigr]=q\,p^2\,(3q-2-2a_v).
+\]
+\emph{So for every $p\in(0,1]$ and every $a_v<1/2$, a large enough $K$ violates diminishing returns.}
+
+\emph{Proof sketch.} Let $A_x$ ($A_y$) be the event that some rumor seed's edge to $x$ ($y$) is live (probability $q$). With both $x$ and $y$ seeded, the rumor cannot reach $v$, so $v$ is saved whenever exposed, with probability $2qp-q^2p^2$. With only $x$ seeded, the rumor reaches $y$ iff $A_y$, and reaches $v$ one step after; truth from $x$ reaches $v$ first but converts it only with probability $a_v$, so $v$ is saved with probability $qp(1-qp)+a_v\,qp^2$, and $y$ is saved (through $x\to v\to y$ exposure without $A_y$) with probability $qp^2(1-q)$. Subtracting gives the formula. \hfill$\square$
+
+At $p=0.08$ and $a_v=0$, $K=14$ suffices. The formula matches exact enumeration of all worlds with our simulator for $K\le3$ and five values of $p$. In our SBM most of $L$ has $a_v<1/2$ and most of $H$ does not, so greedy loses its guarantee \emph{because of} the group fairness is meant to protect. Converted counts fail diminishing returns too: in a $10$-node example where two seeds can each block one rumor path but cannot pass the truth past a rejecting node, adding the second gains $2$ converted nodes given the first and $1$ without it (at $p=1$, hence also for $p$ near $1$). Monotonicity, in contrast, survives rejection: for $S\subseteq S'$, induction on time shows that in every world the truth reaches each node no later under $S'$ than under $S$ and the rumor no earlier (the truth half at step $t$ uses the rumor half at $t-1$ and vice versa), so both counts can only grow with $S_P$ (proof in \texttt{docs/propositions.md}; also checked exhaustively on $300$ random small worlds). Greedy therefore still never loses value by adding a seed; it only loses its approximation guarantee.
+
+The complementarity needs a rejecting node reachable through several separately blockable rumor paths, and at small $p$ its size ($qp^2(3q-2-2a_v)$ above) is small next to what each seed saves on its own. This is consistent with (though it does not prove) the brute-force finding that total greedy stays near-optimal (Section~\ref{sec:brute}).
+
+\subsection{When parity levels down, and why welfare cannot}
+
+Let $w_c=E_c/E$ and $F_\lambda(r)=\sum_c w_c r_c-\lambda(\max_c r_c-\min_c r_c)$. A rate vector is \emph{Pareto-dominated} if another feasible one is at least as high for every group and higher for one.
+
+\textbf{Proposition 3.} \emph{(i) If $\lambda<\min_c w_c$, $F_\lambda$ is strictly increasing in every rate, so every maximizer of $F_\lambda$ is Pareto-optimal. (ii) If $\lambda>w_g$ for some group $g$, there are feasible sets whose unique $F_\lambda$-maximizer is Pareto-dominated. (iii) Every maximizer of $W_\alpha$ ($\alpha\le1$, all rates positive) is Pareto-optimal.}
+
+\emph{Proof.} (i) For a direction $d\ge0$, $d\ne0$, the one-sided derivative of $F_\lambda$ is $\sum_c w_c d_c-\lambda(\max_{c\in M}d_c-\min_{c\in m}d_c)$, with $M$, $m$ the groups attaining the max and min rate. Letting $c^*\in M$ attain $\max_{c\in M}d_c$, it is at least $\sum_{c\ne c^*}w_c d_c+(w_{c^*}-\lambda)d_{c^*}>0$. (ii) With all rates equal to $\rho$, raising $r_g$ by $\delta$ changes $F_\lambda$ by $(w_g-\lambda)\delta<0$. (iii) $\partial W_\alpha/\partial r_c=E_c r_c^{\alpha-1}>0$. \hfill$\square$
+
+While $H$ leads ($r_H\ge r_L$; on average this holds for total greedy, worst-first and DP greedy up to $\lambda=0.8$ in all our settings), the same argument gives the threshold $w_H$: \emph{parity can prefer a Pareto-dominated outcome only when $\lambda>w_H$} (about $0.83$ in our SBM, averaged over draws). Below $w_H$ it trades $H$'s rate for $L$'s but never lowers both. Leximin maximizers are Pareto-optimal too; plain maximin maximizers are only weakly so.
+
+\textbf{Proposition 4 (parity is all-or-nothing in the ceiling model).} \emph{In the ceiling model below saturation, with yields $\beta_H>\beta_L$ per seed ($r_g=\beta_g k_g/E_g$), the maximizer of $F_\lambda$ puts every seed in $H$ if $\lambda<\lambda^*$ and is the equal-rate split if $\lambda>\lambda^*$, where}
+\[
+\lambda^*=\frac{w_H w_L(\beta_H-\beta_L)}{\beta_H w_L+\beta_L w_H}\;\xrightarrow{\;\beta_H/\beta_L\to\infty\;}\;w_H .
+\]
+
+\emph{Proof.} With $s=k_L$, $F_\lambda$ is linear in $s$ on each side of the equal-rate split $s_{eq}$. For $s\le s_{eq}$ ($H$ leads) its slope is proportional to $-(w_H-\lambda)\beta_H/w_H+(w_L+\lambda)\beta_L/w_L$, positive iff $\lambda>\lambda^*$. For $s\ge s_{eq}$ the slope is proportional to $-(w_H+\lambda)\beta_H/w_H+(w_L-\lambda)\beta_L/w_L<0$. So the maximum is at $s=0$ or $s=s_{eq}$. \hfill$\square$
+
+By contrast, the welfare allocation moves continuously with $\alpha$: maximizing $W_\alpha$ in the same model gives $k_g\propto E_g\beta_g^{\alpha/(1-\alpha)}$, the interior allocation derived in our exploratory paper. So in the ceiling model there is no ``loose parity'': the penalty either does nothing or forces exact parity, and any intermediate behaviour of DP greedy comes from what the model leaves out, mainly differences between seeds within a group.
+
+\textbf{Proposition 5 (diversity constraints).} \emph{In the same model, with $\rho=\beta_H/\beta_L$, requiring each group to do at least as well as with its proportional share of the budget ($k_L\ge k\,w_L$) puts exactly $k\,w_L$ seeds in $L$, leaves $r_H/r_L=\rho$, and costs $\mathrm{PoF}_{DC}=1/(w_H+w_L/\rho)\le\min(1/w_H,\;w_H+\rho\,w_L)$, the second term being maximin's price.}
+
+\emph{Proof.} The total decreases in $k_L$, so the constraint binds; then $r_g=\beta_g k/E$, and $(w_H+w_L/\rho)(w_H+\rho w_L)\ge(w_H+w_L)^2=1$ because $\rho+1/\rho\ge2$. \hfill$\square$
+
+So diversity constraints are cheap (at most $1/w_H\approx1.2$ here, however large the receptiveness gap) precisely because they do not compensate for it: the gap between the groups' rates stays at the yield ratio.
+
+\textbf{Checks against the simulations} (Fig.~\ref{fig:theorychecks}; numbers in \texttt{figures/parity\_theory\_checks.md}). Greedy is not an exact maximizer, so these are predictions, not consequences.
+\emph{Proposition~3.} On converted nodes at $k=10$, DP greedy's outcome is Pareto-dominated by total greedy's or worst-first's on the same draw in at most $35\%$ of draws for $\lambda\le1$ (and never at $\mu_L=0.3$ for $\lambda=0.9$, $1$), but in $45$--$95\%$ at $\lambda=8$. The rise comes between $\lambda=1$ and $2$ rather than exactly at $w_H\approx0.83$, and at $k=5$, $\mu_L=0.7$ it starts earlier ($50$--$65\%$ for $\lambda=0.8$--$1$). On saved nodes the test is uninformative: all methods are within noise of each other, so even $\lambda=0$ (total greedy) counts as dominated in up to $35\%$ of draws.
+\emph{Proposition~4.} DP greedy does not jump at $\lambda^*$: its seeds in $L$ rise gradually from $\lambda=0$ to $0.9$, as expected when seeds within a group differ. But the ceiling model gets the scale right once its yields come from the network. With $\beta_g$ set to each draw's best single-seed within-group yield, $\lambda^*=0.49$--$0.63$ on converted, inside the range where the switch happens, whereas yields proportional to acceptance alone give $0.02$--$0.19$. The same yields predict the equal-rate split's seeds in $L$, $k\,\beta_H w_L/(\beta_H w_L+\beta_L w_H)$: $8.1$, $7.4$ and $6.7$ of $10$ at $\mu_L=0.3$, $0.5$, $0.7$, against worst-first's $8.1$, $6.5$ and $4.9$, within about $2$ seeds of worst-first in all nine $(\mu_L,k)$ settings and in the right order. The exploratory paper's acceptance-only split put $4$ of $10$ in $L$. On saved nodes the prediction fails ($6.5$--$6.9$ of $10$ at $k=10$, against at most $1$), because the model has no cross-group shielding.

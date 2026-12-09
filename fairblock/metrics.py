@@ -82,3 +82,48 @@ def soft_min_rate(saved, exposed, tau):
         return 1.0
     m = r.min()  # shift for numerical stability
     return float(m - tau * np.log(np.exp(-(r - m) / tau).sum()))
+
+
+# --- Welfare (Rahmattalabi et al.; project extension) ---
+
+def welfare(saved, exposed, alpha):
+    """Isoelastic welfare over infected groups, in Rahmattalabi et al.'s convention:
+
+        W_alpha = sum_c E_c r_c^alpha / alpha   (alpha < 1, alpha != 0)
+        W_0     = sum_c E_c log r_c
+        W_1     = sum_c E_c r_c = total saved   (utilitarian)
+
+    alpha -> -inf approaches leximin. For alpha <= 0, W is -inf if any infected
+    group has rate 0. W_1 is computed as total_saved so it matches total
+    greedy exactly, with no floating-point difference.
+    """
+    if alpha > 1:
+        raise ValueError("alpha must be <= 1")
+    if alpha == 1:
+        return total_saved(saved)
+    r = rates(saved, exposed)
+    groups = infected(exposed)
+    if alpha <= 0 and any(r[g] <= 0 for g in groups):
+        return -np.inf
+    if alpha == 0:
+        return float(sum(exposed[g] * np.log(r[g]) for g in groups))
+    return float(sum(exposed[g] * r[g] ** alpha / alpha for g in groups))
+
+
+def welfare_score(saved, exposed, alpha):
+    """Greedy score for W_alpha: a tuple, compared lexicographically.
+
+    For alpha <= 0, W is -inf until every infected group has a positive rate, so
+    greedy could not tell candidates apart. The score first maximizes the number
+    of infected groups with a positive rate, then W over those groups. Once all
+    rates are positive this ranks exactly as W does. For alpha > 0 the first
+    entry is constant, so the score ranks exactly as W.
+    """
+    r = rates(saved, exposed)
+    groups = infected(exposed)
+    if alpha > 0:
+        return (0, welfare(saved, exposed, alpha))
+    pos = [g for g in groups if r[g] > 0]
+    sub_exposed = {g: exposed[g] for g in pos}
+    sub_saved = {g: saved[g] for g in pos}
+    return (len(pos), welfare(sub_saved, sub_exposed, alpha) if pos else 0.0)

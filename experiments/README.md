@@ -38,3 +38,18 @@ Other multi-draw sweeps (same flags: `--draws`, `--processes`, `--plot-only`):
 - `sweep_parameters`: one-at-a-time sweeps of the share of nodes in L, acceptance
   spread σ, IC probability p and the number of rumor seeds, with the homophily
   sweep's methods; the base setting is run once and shared (about 35 min on 20 cores).
+- `welfare_sweep`: greedy on the isoelastic welfare W_α (α ∈ {1, 0.5, 0, −1, −3,
+  −7, −15}) on the λ grid's draws, compared draw by draw with DP greedy,
+  total greedy and worst-first. Needs `results/parity_lambda_grid.json`
+  (about 25 min on 20 cores).
+- `parity_theory_checks`: tests Propositions 3–4 (`docs/propositions.md`) on the
+  λ grid; needs `results/parity_lambda_grid.json` (about 1 min).
+- `parity_local_search`: swap local search from DP greedy's seeds, against the
+  exhaustive optimum on the brute-force section's 34-node instances and against
+  DP greedy on the 500-node SBM (about 15 min on 20 cores).
+
+Exact checks of the propositions are tests: `pytest tests/test_propositions.py
+tests/test_pareto_ceiling.py tests/test_welfare.py` (about 4 min).
+- `parity_moderate_sweeps`: DP greedy at λ = 0.9 on the parameter sweeps' settings
+  and draws, compared draw by draw with the stored λ = 2 results. Needs
+  `results/sweep_parameters.json` (about 10 min on 20 cores).
