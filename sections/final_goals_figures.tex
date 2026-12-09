@@ -1,9 +1,0 @@
-% Final report: appendix figures for DC, the yield-matrix model, the shielding ladder and the
-% brute-force check of welfare/DC. \input from final.tex after sections/homophily_figures.
-
-\inlinefig{figures/dc_sweep.pdf}{fig:dc}{Diversity constraints (Section~\ref{sec:notions}), $k=10$. Left: price of fairness against $\mu_L$ ($\mu_H=0.8$). Middle: worst group's rate. Right: trade-off at $\mu_L=0.3$, one point per method. DC greedy guarantees each group its size share's own rate. Top: \emph{saved}; bottom: \emph{converted}. $20$ networks (the acceptance sweep's), $95\%$ CIs.}
-
-\inlinefig{figures/yield_matrix.pdf}{fig:yield}{Yield-matrix model (Section~\ref{sec:yield}): worst-first's measured price of fairness against the predictions of the yield matrix (first-seed and budget-$k$ calibrations) and the ceiling model $w_H+q\,w_L$. Left: homophily sweep at $\mu_L=0.3$. Right: acceptance sweep at $p_{out}/p_{in}=0.2$. Top: \emph{saved}; bottom: \emph{converted}. Models are calibrated on each network's training realizations. $20$ networks per point, $95\%$ CIs.}
-
-\inlinefig{figures/shielding_ladder.pdf}{fig:shield-ladder}{Why shielding fails on Political Blogs (Section~\ref{sec:polblogs}): networks from the base SBM to the real blogs, one change at a time ($R_L$ under each step). Left: price of fairness; middle: $L$'s rate, with the dashed line its saved rate if every non-rumor node of $H$ were a truth seed; right: seeds in $L$. Top: \emph{saved}; bottom: \emph{converted}. $\mu_L=0.3$, $k=10$, $20$ draws per step, $95\%$ CIs. Worst-first's point at the blogs-sized step is an artifact of its tie tolerance (Section~\ref{sec:polblogs}, Limits).}
-

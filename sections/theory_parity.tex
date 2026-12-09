@@ -36,7 +36,10 @@ With no truth seeds, $x$ is exposed iff $A_x\lor(A_y e_3 e_2)$, $y$ iff $A_y\lor
 $f(\emptyset)=0$, and $f(\{x,y\})=\Pr[x\text{ exp}]+\Pr[y\text{ exp}]+\Pr[v\text{ exp}]$, since with $x$ and $y$ both truth the rumor has no path to $v$.
 In $f(\{x\})$, $x$ is saved iff exposed. The rumor reaches $y$ iff $A_y$ (its only other route runs through $v$, which it can reach only through $y$), so $y$ is saved iff $A_xe_1e_4\lnot A_y$, with probability $\pi p^2(1-\pi )$. The truth from $x$ reaches $v$ at step $1$ iff $e_1$, and the rumor can reach $v$ only at step $2$, through $A_ye_3$. So $v$ is saved iff it is exposed and $(e_1\land C)\lor\lnot(A_ye_3)$, with probability $\Pr[A_xe_1\lnot(A_ye_3)]+a_v\Pr[A_ye_3e_1]=\pi p(1-\pi p)+a_v\,\pi p^2$. $f(\{y\})$ is symmetric. Subtracting,
 \[
-(2\pi p-\pi ^2p^2)-2\bigl[\pi p^2(1-\pi )+\pi p(1-\pi p)+a_v\,\pi p^2\bigr]=\pi \,p^2\,(3\pi -2-2a_v). \qquad\square
+\begin{aligned}
+&(2\pi p-\pi^2p^2)-2\bigl[\pi p^2(1-\pi)+\pi p(1-\pi p)+a_v\,\pi p^2\bigr]\\
+&\qquad=\pi\,p^2\,(3\pi-2-2a_v). \qquad\square
+\end{aligned}
 \]
 
 \emph{Proof of (b).} The rumor seed $n$ reaches $v$ in $3$ steps along $n$--$r_1$--$s_1$--$v$ and $n$--$r_2$--$s_2$--$v$; the truth candidate $t$ reaches $v$ in $4$ steps along $t$--$u_1$--$u_2$--$u_3$--$v$. The ``walls'' $s_1,s_2$ reject ($a=0$), all other nodes accept, and $p=1$. Exact converted counts:
