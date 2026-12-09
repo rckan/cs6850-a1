@@ -127,3 +127,18 @@ def welfare_score(saved, exposed, alpha):
     sub_exposed = {g: exposed[g] for g in pos}
     sub_saved = {g: saved[g] for g in pos}
     return (len(pos), welfare(sub_saved, sub_exposed, alpha) if pos else 0.0)
+
+
+# --- Diversity constraints (Tsang et al.; roadmap goal 3) ---
+
+def dc_shortfall(saved, exposed, targets):
+    """Total amount by which groups fall short of their diversity-constraint rate targets."""
+    r = rates(saved, exposed)
+    return float(sum(max(0.0, targets[g] - r[g]) for g in targets if g in r))
+
+
+def dc_score(saved, exposed, targets):
+    """Greedy score under diversity constraints (Tsang et al.): first shrink the
+    total shortfall below each group's target rate, then maximize total saved.
+    Compared lexicographically, like eps_parity_score."""
+    return (-dc_shortfall(saved, exposed, targets), total_saved(saved))

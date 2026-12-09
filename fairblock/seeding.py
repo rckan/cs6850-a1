@@ -121,3 +121,49 @@ def analytic_seeds(G, groups, exposed, a, k, exclude=()):
     """Claim 1's allocation, k_g proportional to E_g / a_g (needs a_g > 0)."""
     weights = {g: exposed[g] / a[g] for g in exposed}
     return seeds_by_allocation(G, groups, allocate(weights, k), exclude)
+
+
+def dc_targets(evaluator, G, groups, candidates, k, outcome="saved"):
+    """Diversity-constraint targets: the rate each group c reaches on its own with
+    its size-proportional share k_c of the budget, seeding only inside c (greedy
+    on c's own count, among c's candidates). Returns ({group: target rate},
+    {group: k_c}, {group: the seed set inside c that reached the target}).
+    Groups the rumor never reaches get no target.
+    """
+    idx = {"saved": 0, "converted": 1}[outcome]
+    groups = np.asarray(groups)
+    labels, sizes = np.unique(groups, return_counts=True)
+    shares = allocate(dict(zip(labels.tolist(), sizes.tolist())), k)
+    exposed = evaluator.exposed
+    targets, own_sets = {}, {}
+    for g in metrics.infected(exposed):
+        own = [v for v in candidates if groups[v] == g]
+        kg = min(shares.get(g, 0), len(own))
+        own_sets[g] = []
+        if kg == 0:
+            targets[g] = 0.0
+            continue
+        own_sets[g] = greedy(evaluator, own, kg, lambda s, e, g=g: s[g], outcome)
+        targets[g] = metrics.rates(evaluator.evaluate(own_sets[g])[idx], exposed)[g]
+    return targets, shares, own_sets
+
+
+def dc_greedy(evaluator, G, groups, candidates, k, outcome="saved"):
+    """Greedy under diversity constraints: targets from dc_targets, then greedy on
+    metrics.dc_score. Greedy can end slightly short of a target, so the union of the
+    per-group sets that defined the targets (feasible by construction, topped up to
+    k by total greedy) is also scored and the better of the two under dc_score is
+    returned. Returns (seeds, targets)."""
+    idx = {"saved": 0, "converted": 1}[outcome]
+    targets, _, own_sets = dc_targets(evaluator, G, groups, candidates, k, outcome)
+    score = lambda s, e: metrics.dc_score(s, e, targets)
+    by_greedy = greedy(evaluator, candidates, k, score, outcome)
+    union = [v for g in sorted(own_sets) for v in own_sets[g]][:k]
+    rest = [v for v in candidates if v not in union]
+    while len(union) < k:  # top up with total greedy given the union
+        best = max(rest, key=lambda v: metrics.total_saved(evaluator.evaluate(union + [v])[idx]))
+        union.append(best)
+        rest.remove(best)
+    val = lambda S: score(evaluator.evaluate(S)[idx], evaluator.exposed)
+    seeds = by_greedy if val(by_greedy) >= val(union) else union
+    return seeds, targets
