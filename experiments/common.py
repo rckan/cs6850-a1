@@ -50,7 +50,9 @@ def setup(mu_low, cfg=CONFIG, draw=0, graph=None):
     draw picks an independent replicate: a new SBM (unless graph is given), rumor
     seeds, acceptance noise, and train/test worlds. graph=(G, groups) runs on a
     fixed network instead of the SBM in cfg (e.g. graphs.karate_club()); G must
-    have nodes 0..n-1 and groups must be "H"/"L".
+    have nodes 0..n-1 and groups must be "H"/"L". If cfg has rumor_in_low set,
+    that many rumor seeds are drawn from L and the rest from H; otherwise they
+    are uniform over all nodes.
     """
     s = draw_seeds(cfg, draw)
     if graph is None:
@@ -58,7 +60,12 @@ def setup(mu_low, cfg=CONFIG, draw=0, graph=None):
     else:
         G, groups = graph
     rng = np.random.default_rng(s["rumor_seed"])
-    S_N = sorted(rng.choice(G.number_of_nodes(), cfg["n_rumor"], replace=False).tolist())
+    if cfg.get("rumor_in_low") is None:
+        S_N = sorted(rng.choice(G.number_of_nodes(), cfg["n_rumor"], replace=False).tolist())
+    else:  # fixed number of rumor seeds in L, the rest in H (rumor-placement sweep)
+        n_low = cfg["rumor_in_low"]
+        low, high = np.flatnonzero(groups == "L"), np.flatnonzero(groups == "H")
+        S_N = sorted(rng.choice(low, n_low, replace=False).tolist() + rng.choice(high, cfg["n_rumor"] - n_low, replace=False).tolist())
     a = node_acceptance(groups, {"H": cfg["mu_high"], "L": mu_low}, cfg["sigma"], seed=s["bias_seed"])
     # Realized group means (clipping moves them slightly off mu_g).
     a_mean = {g: float(a[groups == g].mean()) for g in ("H", "L")}

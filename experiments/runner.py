@@ -59,3 +59,48 @@ def run_tasks(fn, tasks, processes=None, progress=True):
             if progress:
                 print(f"{i + 1}/{len(tasks)} done", flush=True)
     return out
+
+
+def _is_number(x):
+    return isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool)
+
+
+def aggregate(structs, skip=("seeds",)):
+    """Mean and 95% CI across draws of results with the same nested layout.
+
+    Numeric leaves become [mean, half-width]. Dicts keep the keys every draw has
+    (e.g. Louvain community labels differ between networks, so per-community
+    rates drop out), lists are matched by index up to the shortest, keys in skip
+    are dropped, and other leaves (strings) survive only if every draw agrees.
+    """
+    first = structs[0]
+    if isinstance(first, dict):
+        keys = [k for k in first if k not in skip and all(k in s for s in structs)]
+        return {k: aggregate([s[k] for s in structs], skip) for k in keys}
+    if isinstance(first, (list, tuple)):
+        n = min(len(s) for s in structs)
+        return [aggregate([s[i] for s in structs], skip) for i in range(n)]
+    if _is_number(first) or first is None:
+        return list(mean_ci([float(s) if s is not None else math.nan for s in structs]))
+    return first if all(s == first for s in structs) else None
+
+
+def fmt_ci(cell, digits=3):
+    """'mean ± half' for an aggregate() leaf ('mean' alone if there is no interval)."""
+    mean, half = cell
+    if not math.isfinite(mean):
+        return "–"
+    return f"{mean:.{digits}f} ± {half:.{digits}f}" if math.isfinite(half) else f"{mean:.{digits}f}"
+
+
+def cli(description=None):
+    """Shared flags: --draws (1 = the exploratory single network, unchanged outputs),
+    --processes, --plot-only."""
+    import argparse
+
+    ap = argparse.ArgumentParser(description=description)
+    ap.add_argument("--draws", type=int, default=1,
+                    help="independent networks; >1 writes <name>_multidraw outputs with 95%% CIs")
+    ap.add_argument("--processes", type=int, default=None)
+    ap.add_argument("--plot-only", action="store_true")
+    return ap.parse_args()

@@ -52,6 +52,12 @@ def line_ci(ax, x, mean, half, style, label):
     ax.fill_between(x[ok], (mean - half)[ok], (mean + half)[ok], color=style["color"], alpha=0.15, linewidth=0)
 
 
+def line_cells(ax, x, cells, style, label, **kw):
+    """line_ci for a list of runner.aggregate() leaves ([mean, half] per x)."""
+    mean, half = zip(*cells) if cells else ((), ())
+    line_ci(ax, x, mean, half, {**style, **kw}, label)
+
+
 def save(fig, name):
     FIGURES.mkdir(exist_ok=True)
     fig.savefig(FIGURES / f"{name}.png")

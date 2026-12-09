@@ -92,3 +92,24 @@ def test_run_tasks_keeps_order():
     tasks = [(i, 10 * i) for i in range(6)]
     assert run_tasks(_add, tasks, processes=1, progress=False) == [11 * i for i in range(6)]
     assert run_tasks(_add, tasks, processes=2, progress=False) == [11 * i for i in range(6)]
+
+
+def test_rumor_in_low_fixes_rumor_placement():
+    for n_low in (0, 3, 5):
+        ctx = common.setup(0.3, dict(SMALL, rumor_in_low=n_low))
+        assert len(ctx["S_N"]) == 5 and (ctx["groups"][ctx["S_N"]] == "L").sum() == n_low
+    # Unset means uniform rumor seeds, exactly as before.
+    assert common.setup(0.3, SMALL)["S_N"] == common.setup(0.3, dict(SMALL, rumor_in_low=None))["S_N"]
+
+
+def test_aggregate_means_and_intervals():
+    from experiments.runner import aggregate
+
+    draws = [dict(x=1.0, rates={"H": 0.2, "c7": 1.0}, seeds=[1, 2], name="a", pts=[1, 2, 3]),
+             dict(x=3.0, rates={"H": 0.4}, seeds=[3, 4], name="a", pts=[3, 4])]
+    agg = aggregate(draws)
+    assert agg["x"][0] == pytest.approx(2.0) and agg["x"][1] == pytest.approx(mean_ci([1.0, 3.0])[1])
+    assert set(agg["rates"]) == {"H"}          # keys missing from a draw drop out
+    assert "seeds" not in agg and agg["name"] == "a"
+    assert [p[0] for p in agg["pts"]] == pytest.approx([2.0, 3.0])  # lists match up to the shortest
+
