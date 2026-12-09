@@ -1,0 +1,6 @@
+% DRAFT (Claude, overnight Dec 8-9). Figures for sections/parity_sweeps.tex; not \input from a1.tex yet.
+% Uses \inlinefig from sections/maximin_figures. Regenerate with --plot-only; numbers in the matching figures/*.md.
+
+\inlinefig{figures/parity_lambda_grid.pdf}{fig:lambda}{DP greedy's parity weight $\lambda$ from $0$ to $8$ (points joined in $\lambda$ order) at three budgets (shades) and $\mu_L\in\{0.3,0.5,0.7\}$, against total greedy (circles) and worst-first greedy (diamonds) on the same draws. Each point is a mean over $20$ independent networks. Up and to the left is better (higher total, smaller gap). Top: \emph{saved}; bottom: \emph{converted}.}
+
+\inlinefig{figures/sweep_parameters.pdf}{fig:params}{One-at-a-time sweeps at $\mu_L=0.3$, $k=10$: share of nodes in $L$, acceptance spread $\sigma$, IC probability $p$ and number of rumor seeds (columns). Rows: price of fairness on saved and converted (dotted line: no cost), and the worst group's saved and converted rate. DP greedy uses $\lambda=2$. Lines are means over $20$ draws; bands are $95\%$ confidence intervals; dashed lines mark the exploratory setting.}
