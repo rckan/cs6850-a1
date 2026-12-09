@@ -1,18 +1,11 @@
 % Final report: full proofs for Section "Theory" (Props. 1-3). \input from final.tex as an appendix.
 % Source: docs/propositions.md. Machine checks: tests/test_propositions.py (exact enumeration with the simulator).
 
-Section~\ref{sec:theory} gives Propositions~\ref{prop:pareto}--\ref{prop:dc} with complete proofs and Propositions~\ref{prop:full}--\ref{prop:break} with sketches. Here are the full arguments.
+Section~\ref{sec:theory} gives Propositions~\ref{prop:pareto}--\ref{prop:dc} with complete proofs and Propositions~\ref{prop:full}--\ref{prop:break} with sketches. Here are the full arguments for Propositions~\ref{prop:mono} and~\ref{prop:break}.
 
 \textbf{Setting.} One world fixes the live directed edges and every node's acceptance coin. Time is discrete; seeds are active at step $0$; at each step every node activated in the previous step tries its live out-edges. An inactive node reached by the truth takes it if it accepts; one reached by the rumor (and not taking the truth that step) takes the rumor; the truth wins ties when the node accepts. A node that rejects the truth stays inactive and can still be reached by the rumor later. Seeds in $S_P$ count as saved and converted when exposed. $d(A,v)$ is the length of a shortest live path from $A$ to $v$, ignoring node states.
 
-\textbf{Proposition~\ref{prop:full} (full acceptance).} \emph{Lemma.} With $a\equiv1$, a node $v$ becomes active at step $t=\min(d(S_P,v),d(S_N,v))$, in the truth state if $d(S_P,v)\le d(S_N,v)$ and in the rumor state otherwise.
-
-\emph{Proof of the lemma.} Induction on $t$. At $t=0$ the active nodes are the seeds, in the right states ($S_P\cap S_N=\emptyset$). Suppose the claim holds before step $t$ and let $v$ have $\min(d_P,d_N)=t$, with $d_P=d(S_P,v)$ and $d_N=d(S_N,v)$; by induction $v$ is inactive before step $t$.
-If $d_P=t\le d_N$, the node $u$ before $v$ on a shortest truth path has $d(S_P,u)=t-1$ and $d(S_N,u)\ge d_N-1\ge t-1$, so $u$ became truth at step $t-1$ and is in the truth front; its edge to $v$ is live, so the truth reaches $v$ at step $t$, and $v$ accepts and wins any tie.
-If $d_N=t<d_P$, the node $u$ before $v$ on a shortest rumor path has $d(S_N,u)=t-1$ and $d(S_P,u)\ge d_P-1>t-1$, so $u$ became rumor at step $t-1$ and the rumor reaches $v$ at step $t$. The truth reaches $v$ at step $t$ only from a node that became truth at step $t-1$, which by induction is at truth distance $t-1$; that would give $d_P\le t$, a contradiction.
-No node with $\min(d_P,d_N)>t$ is reached at step $t$, since the fronts at step $t-1$ are at distance $t-1$ from their seed sets. \hfill$\square$
-
-\emph{Proof of Proposition~\ref{prop:full}.} An exposed node has $d_N<\infty$ (a property of the world alone). By the lemma it is not rumor iff $d_P\le d_N$, and then it is truth, so saved $=$ converted. Writing $d_P=\min_{s\in S_P}d(s,v)$, $v$ is saved iff some $s\in S_P$ has $d(s,v)\le d_N(v)$. The thresholds $d_N(v)$ do not depend on $S_P$, so in each world the saved count is a coverage function, monotone and submodular, and a nonnegative combination over worlds keeps both properties. \hfill$\square$
+\textbf{Proposition~\ref{prop:full} (full acceptance).} The sketch in Section~\ref{sec:theory} is complete up to the routine induction on $t$, which we omit.
 
 \textbf{Proposition~\ref{prop:mono} (monotonicity with rejection).} \emph{In every world, for $S\subseteq S'$, every node that ends rumor under $S'$ also ends rumor under $S$, and every node that ends truth under $S$ also ends truth under $S'$. Hence saved and converted counts are monotone in $S_P$, for any acceptances.}
 

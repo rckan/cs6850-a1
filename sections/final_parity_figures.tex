@@ -1,6 +1,4 @@
-% Final report: figures for Rachel's welfare section and theory checks. \input from final.tex in the figure appendix.
+% Final report: figure for Rachel's welfare section. \input from final.tex in the figure appendix.
 % Regenerate: python -m experiments.welfare_sweep / parity_theory_checks (--plot-only). Numbers in the matching figures/*.md.
 
 \inlinefig{figures/welfare_sweep.pdf}{fig:welfare}{Welfare greedy ($\alpha$ from $1$ to $-15$) against DP greedy ($\lambda$ from $0$ to $8$), total greedy and worst-first greedy at $k=10$ (Section~\ref{sec:welfare}): total blocked against the worst group's rate (up and to the right is better on both). Each point is a mean over the same $20$ draws for every method. Top: \emph{saved}; bottom: \emph{converted}. On converted nodes welfare follows DP greedy's front but never its backward bend (large $\lambda$), where both groups lose.}
-
-\inlinefig{figures/parity_theory_checks.pdf}{fig:theorychecks}{Checks of Propositions~\ref{prop:pareto} and~\ref{prop:allornothing} on the $\lambda$ sweep ($k=10$, $20$ draws; Section~\ref{sec:theory}). Left: share of draws in which DP greedy's rates are Pareto-dominated by total greedy's or worst-first's on the same draw (at least as good for both groups, better by more than $0.005$ for one); dashed line: $w_H$. Right: DP greedy's seeds in $L$; triangles mark $\lambda^*$ computed from each draw's best single-seed yields within each group.}

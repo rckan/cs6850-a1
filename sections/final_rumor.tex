@@ -1,7 +1,7 @@
 % Final report (roadmap goal 1): rumor-origin sweep. \input from final.tex.
 % Numbers: figures/sweep_rumor_origin.md. Regenerate: python -m experiments.sweep_rumor_origin (--plot-only).
 
-On Political Blogs (Section~\ref{sec:polblogs}), fairness on saved nodes is not free, and one candidate reason is that half of the rumor seeds start inside $L$. To test this on the SBM, we fix how many of the $5$ rumor seeds start in $L$, from $0$ to $5$, and keep the rest of the base setting. Seeds are otherwise placed uniformly at random, which puts about $1.5$ of the $5$ in $L$. Each value has $20$ draws (Fig.~\ref{fig:rumor}).
+On Political Blogs (Section~\ref{sec:polblogs}), fairness on saved nodes is not free, and one candidate reason is that half of the rumor seeds start inside $L$. To test this on the SBM, we fix how many of the $5$ rumor seeds start in $L$, from $0$ to $5$, and keep the rest of the base setting. Seeds are otherwise placed uniformly at random, which puts about $1.5$ of the $5$ in $L$. Each value has $20$ draws.
 
 \begin{itemize}
 \item \emph{The outbreak shrinks, but its split barely moves.} With every rumor seed in $L$, the rumor reaches $36\%$ of nodes instead of $45\%$ with none in $L$, since $L$ is smaller and sparser. $L$'s share of the exposure stays at $0.17$--$0.18$.
