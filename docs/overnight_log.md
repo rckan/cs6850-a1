@@ -1,108 +1,195 @@
 # Overnight log (Dec 8–9), branch `parity-sweeps-welfare-proofs`
 
-Written by Claude while Rachel slept. Updated as work happened; the morning
-summary at the top is written last.
+Written by Claude while Rachel slept, updated as work happened. The morning
+summary was written last (about 02:05).
 
 ## Morning summary
 
-*(filled in at the end)*
+**State.** 15 commits on `parity-sweeps-welfare-proofs`, branched from `main`
+at 3ce9e54. Nothing pushed or merged, and `a1.tex` and Matthew's files are
+untouched. All 449 tests pass (1 skip: Political Blogs data not on this
+machine). Every experiment ran with 20 draws and passed its cross-check
+against earlier results (see Verification).
+
+**What exists now.**
+
+| Piece | Files |
+|---|---|
+| λ grid (DP greedy at μ_L ∈ {0.3, 0.5, 0.7}, k ∈ {5, 10, 20}) and one-at-a-time parameter sweeps | `figures/parity_lambda_grid.*`, `figures/sweep_parameters.*` |
+| Welfare W_α: metric, greedy, sweep paired with the λ grid | `fairblock/metrics.py`, `experiments/welfare_sweep.py`, `figures/welfare_sweep.*` |
+| Six propositions with proofs and machine checks | `docs/propositions.md`, `tests/test_propositions.py`, `tests/test_pareto_ceiling.py` |
+| Tests of the propositions on the λ grid | `experiments/parity_theory_checks.py`, `figures/parity_theory_checks.*` |
+| Local search for parity | `experiments/parity_local_search.py`, `figures/parity_local_search.md` |
+| LaTeX drafts, **not** linked from `a1.tex` | `sections/parity_sweeps.tex`, `sections/welfare_localsearch.tex`, `sections/theory_parity.tex`, `sections/parity_sweeps_figures.tex` |
+
+**Main findings (converted outcome unless noted).**
+
+1. **The worst group does best at λ ≈ w_H, not at strict parity.** Its rate
+   peaks at λ = 0.7–0.9 in all nine (μ_L, k) settings; there DP greedy matches
+   worst-first (λ = 0.7 at μ_L = 0.3, k = 10: PoF 1.53, worst 0.145, vs
+   1.56, 0.143) or beats its worst rate slightly (by 0.005–0.012 at k = 10).
+   λ = 2, the value used throughout the exploratory paper, is past the peak
+   everywhere: from λ = 0.9 to 8 both groups' rates fall while the PoF rises.
+2. **Maximin, welfare and moderate parity lie on one trade-off curve.**
+   Welfare greedy follows DP greedy's front through worst-first's point
+   (α = −7 ≈ worst-first, within noise) but never enters parity's
+   leveling-down bend; some α Pareto-dominates DP at λ = 2 and 8 in every
+   converted setting at k = 10. No α beats maximin on both axes.
+3. **Theory explaining 1–2:** F_λ maximizers are Pareto-optimal iff
+   λ < min_c w_c; above w_g parity can prefer a dominated outcome; welfare
+   never can (Prop. 3). In the ceiling model parity is all-or-nothing in λ
+   (Prop. 4), and diversity constraints cost at most 1/w_H but leave the
+   rate ratio at the yield ratio (Prop. 5).
+4. **Why greedy has no guarantee:** with full acceptance, blocking is
+   submodular (Prop. 1); rejection breaks it at every p, with an exact
+   margin q p² (3q − 2 − 2a_v) for a gadget, and only for targets with
+   a_v < 1/2, i.e. typically L's nodes (Prop. 2). Monotonicity survives
+   rejection (Prop. R, proved).
+5. **Robustness:** acceptance spread σ changes nothing. Strict parity fails
+   worst when L is small (worst rate 0.179 vs maximin's 0.256 at a 10%
+   share, and H becomes the worst group) or p is extreme (at p = 0.12,
+   fairness-blind seeding Pareto-dominates strict parity on saved).
+   Worst-first's price rises with the number of rumor seeds (1.39 → 1.91);
+   soft-min's does not (1.48–1.60).
+6. **Parity's cost is not a greedy artifact that local search can remove:**
+   single swaps barely help (PoF 2.20 → 2.15 at λ = 2). The choice of λ
+   matters far more.
+7. **Ceiling model, recalibrated:** with each draw's first-seed yields, its
+   equal-rate split predicts worst-first's seeds in L within about 2 of 10
+   on converted (8.1 vs 8.1 at μ_L = 0.3, k = 10), against 4 of 10 from the
+   acceptance-only version; it fails on saved (no shielding).
+
+**Review first, in this order.**
+
+1. `docs/propositions.md`: the proofs (Props. 1, 2, R, 3, 4, 5). Each is
+   machine-checked, but the arguments are where a human read matters most.
+2. `sections/theory_parity.tex`, `sections/parity_sweeps.tex`,
+   `sections/welfare_localsearch.tex`: drafts in the paper's style; every
+   number was checked against the `figures/*.md` tables before committing.
+3. The **[your call]** items under Decisions.
+
+**Needs you (or you and Matthew).**
+
+- **How the drafts fit the final paper.** Compiled alone in the default
+  article layout, the three drafts plus four figures are 11 pages; in the
+  paper's dense two-column layout they would be far shorter. Something has
+  to be cut or moved to an appendix once you restructure.
+- **The old strict-parity framing.** Earlier sections (comparison,
+  homophily, Political Blogs) compare maximin with DP at λ = 2. Those
+  results still hold, but the new λ grid shows λ = 2 is past parity's best
+  point, so the paper should say "strict parity (λ = 2)" rather than
+  "parity" in those comparisons. Those sections are partly Matthew's; I did
+  not edit them.
+- **Welfare on Political Blogs (not run).** The dataset download is refused
+  (HTTP 403) for the Python downloader. The loader's error message suggests
+  `curl -L -o polblogs.zip https://websites.umich.edu/~mejn/netdata/polblogs.zip && unzip polblogs.zip polblogs.gml -d data`.
+  I did not try to work around the refusal; that is your call. Matthew
+  presumably has the file.
+- **DC in simulation** is still unassigned. I only did the ceiling-model
+  result (Prop. 5), since you planned to agree on DC's owner with Matthew.
+- `main` has the one-draw λ grid and sweep figures from your commit
+  3ce9e54; this branch replaces them with the 20-draw versions.
 
 ## Ground rules followed
 
-- Everything is on branch `parity-sweeps-welfare-proofs`, branched from `main`
-  at 3ce9e54 (your "Add smaller runs of parity sweeps" commit). Nothing pushed
-  or merged; `main` untouched.
+- Everything is on branch `parity-sweeps-welfare-proofs`. Nothing pushed or
+  merged; `main` untouched.
 - Deny rules in `.claude/settings.local.json` (not committed) block push,
   merge, rebase, hard reset, switching to main, `rm -rf`, and edits to
-  `a1.tex`, Matthew's sections/scripts and `docs/maximin.md`.
-- No new packages installed. (One attempt to `pip install sympy` for a
+  `a1.tex`, Matthew's sections/scripts and `docs/maximin.md`. Matthew's
+  `context`, `CFG` (brute force) and `gap`, `mean_degree` (homophily sweep)
+  are imported, never edited.
+- No new packages installed. One attempt to `pip install sympy` for a
   symbolic check was blocked by the permission system; I did the check
-  without it instead.)
+  without it.
+- No workaround of the Political Blogs download refusal.
 
 ## Timeline
 
-- 00:15 Launched `parity_lambda_grid` (20 draws) then `sweep_parameters`
-  (20 draws), detached (`setsid nohup`), sequentially.
-- Added `metrics.welfare` / `metrics.welfare_score` + `tests/test_welfare.py`
-  (commit f3634ec).
-- Wrote `experiments/welfare_sweep.py`; one-draw smoke test passed
-  (alpha = 1 reproduced total greedy's seeds in 18/18 cases).
-- Wrote `tests/test_propositions.py` and `docs/propositions.md`
-  (commits 22b135c, 31fdf76).
-- 00:37 Wrote `experiments/parity_theory_checks.py` (tests Props. 3–4 on the
-  λ grid; commit 487b8ab). One-draw smoke test: λ* from first-seed yields
-  = 0.66 (converted, μ_L = 0.3), i.e. a yield ratio ≈ 24, consistent with
-  the exploratory paper's 23.5-fold.
-- 00:43 Wrote `experiments/parity_local_search.py` (commit 00e39b4).
-  One-draw smoke test reproduces known numbers at draw 0 (DP greedy λ = 2
-  converted: PoF 2.467, frac 0.149; total greedy 0.367 / 0.689).
-- 00:45 Queued, detached, after the sweeps: welfare sweep → local search →
-  theory checks.
-- 00:46 Drafted `sections/theory_parity.tex` (LaTeX of the propositions).
-- 01:21 Both sweeps finished (exit 0). Cross-checks passed (below).
-  Drafted `sections/parity_sweeps.tex` + figures file; every number checked
-  against the tables (three wrong numbers found and fixed before commit).
-- Fixed a claim in the theory draft that the data contradicted ("our methods
-  end up with r_H ≥ r_L"): it holds on average for total greedy, worst-first
-  and DP greedy up to λ = 0.8, but strict parity often puts L ahead.
+- 00:15 Launched `parity_lambda_grid` then `sweep_parameters` (20 draws each),
+  detached, one after the other.
+- Added `metrics.welfare` / `metrics.welfare_score` + tests (f3634ec).
+- Wrote `experiments/welfare_sweep.py`; one-draw smoke test passed.
+- Wrote `tests/test_propositions.py` and `docs/propositions.md` (22b135c,
+  31fdf76).
+- 00:37 Wrote `experiments/parity_theory_checks.py` (487b8ab).
+- 00:43 Wrote `experiments/parity_local_search.py` (00e39b4); smoke test
+  reproduces known draw-0 numbers.
+- 00:45 Queued, detached: welfare sweep → local search → theory checks.
+- 00:46 Drafted `sections/theory_parity.tex` (cea1561).
+- 01:21 Both sweeps finished (exit 0); cross-checks passed. Drafted the
+  sweeps section (7ff0d7d); three wrong numbers caught and fixed before
+  commit.
+- Corrected a draft claim the data contradicted ("methods end up with
+  r_H ≥ r_L"): true on average for total greedy, worst-first and DP λ ≤ 0.8,
+  but strict parity often puts L ahead (24a889e).
+- 01:48 Welfare, local search and theory checks finished (exit 0). Added the
+  equal-rate seed prediction to the theory checks (b33cc43). Drafted the
+  welfare/local-search section (2b01606); four number or wording errors
+  caught and fixed before commit.
+- 01:50 Political Blogs download refused (403); item skipped.
+- Proposition 5 (DC) with brute-force check (ba083bb, 026a108).
+- 02:00 Proved monotonicity under rejection, replacing "checked, not
+  proved" (5ae9fd4).
 
 ## Decisions
 
 1. **Welfare uses the exploratory paper's α convention** (Rahmattalabi et al.:
    α = 1 total, α → −∞ leximin), not the reversed one I first proposed to you.
-   The paper already uses it (a1.tex, Section on fairness objectives).
 2. **α grid = {1, 0.5, 0, −1, −3, −7, −15}.** α = 1 is a correctness check
-   (must equal total greedy); α = 0.5, 0 are mild; −1 … −15 approach leximin
-   (at −15 a 2:1 rate ratio is weighted 2^16 ≈ 65,000-fold). Same μ_L ∈ {0.3,
-   0.5, 0.7}, k ∈ {5, 10, 20} and draws as the λ grid, so the two are compared
-   draw by draw on identical networks and worlds. **[your call]** whether to
-   also report welfare on Political Blogs (planned as a stretch item).
+   (must equal total greedy); −1 … −15 approach leximin. Same μ_L, k and draws
+   as the λ grid, so the methods are compared draw by draw on identical
+   networks and worlds.
 3. **Zero rates under welfare greedy.** For α ≤ 0, W = −∞ until every infected
    group has a positive rate. The greedy score is the tuple (number of groups
    with positive rate, W over those groups), which ranks exactly as W once all
-   rates are positive. In practice the first seed already gives both groups a
-   positive rate.
-4. **Dropped proof (c) from the plan** (ceiling-model welfare allocation):
-   the exploratory paper already derives it (a1.tex line 119). Replaced by
-   Proposition 4 (parity is all-or-nothing in the ceiling model), which builds
-   on it instead of repeating it.
-5. **Submodularity gadget fixed after a failed check.** My first claim (gadget
-   breaks submodularity iff a_v < 1/2 at every p) failed its test at p = 0.3.
-   The exact margin is q p² (3q − 2 − 2a_v) with q = 1 − (1 − p)^K for K rumor
-   seeds; with one rumor seed it needs p > 2/3, and the K-seed version works
-   at every p. The proposition now states this, and the test checks the closed
-   form.
-6. **Monotonicity with rejection: first only checked, later proved** (02:00, induction on time; Proposition R in docs/propositions.md). Originally reported as checked, not proved
-   (exhaustive on 300 random worlds). I could not finish a clean proof.
-7. **Local search design.** Best-improvement single swaps on F_λ (training
-   worlds), starting from DP greedy's seeds, until no swap helps (cap 30
-   passes). Small graphs: exhaustive optimum recomputed for k = 2, 3 only
-   (about 5,500 sets per instance; k = 4 would be ~41,000), on the same
-   instances as Matthew's brute-force section (his `context` and `CFG` are
-   imported, not copied or edited). SBM: μ_L = 0.3, k = 10, λ ∈ {1, 2},
-   20 draws. **[your call]** whether a multi-start or 2-swap search is worth
-   adding if single swaps stall.
-8. **Dominance test for Prop. 3** uses a tolerance of 0.005: another method
-   must be at least as good for both groups and better by more than 0.005 for
-   one, on the same draw and test worlds.
+   rates are positive.
+4. **Dropped the ceiling-model welfare derivation** from the plan: the
+   exploratory paper already has it (a1.tex line 119). Replaced by
+   Proposition 4, which builds on it.
+5. **Submodularity gadget fixed after a failed check.** My first claim (breaks
+   iff a_v < 1/2 at every p) failed its test at p = 0.3. The exact margin is
+   q p² (3q − 2 − 2a_v), q = 1 − (1 − p)^K; one rumor seed needs p > 2/3, K
+   rumor seeds work at every p.
+6. **Monotonicity under rejection:** first only checked (300 random worlds),
+   later proved by induction on time (Proposition R).
+7. **Local search design.** Best-improvement single swaps on F_λ from DP
+   greedy's seeds, until no swap helps (cap 30). Small graphs: exhaustive
+   optimum for k = 2, 3 only (k = 4 would take ~8× longer). SBM: μ_L = 0.3,
+   k = 10, λ ∈ {1, 2}. **[your call]** whether a multi-start or 2-swap
+   search is worth adding; I do not expect it to change the conclusion.
+8. **Dominance test for Prop. 3:** another method must be at least as good for
+   both groups and better by more than 0.005 for one, on the same draw.
+9. **w_H stated as 0.83** in the new drafts (20-draw mean), not the
+   exploratory network's 0.82.
+10. **DP greedy in the parameter sweeps uses λ = 2,** matching the homophily
+    sweep. **[your call]**: given finding 1, rerunning those sweeps with
+    λ = 0.9 as well would show whether moderate parity is also robust
+    (about 40 min of compute).
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| `tests/test_welfare.py` (9 tests) | pass |
-| `tests/test_propositions.py` (393 tests, exact enumeration) | pass |
-| `tests/test_pareto_ceiling.py` (5 tests) | pass |
-| welfare smoke test: α = 1 equals total greedy | 18 / 18 |
+| Full test suite | 449 passed, 1 skipped (Political Blogs data missing; pre-existing) |
+| Welfare: α = 1 picks exactly total greedy's seeds | 360 / 360 cases |
 | λ grid reproduces Experiment C (`parity_pareto`) at draw 0, μ_L = 0.3, k = 10 | 16 / 16 identical seed sets and totals |
-| Parameter sweep base = homophily sweep at ratio 0.2 (20-draw means) | identical to every printed digit (40 values) |
-| H leads on average for total greedy, worst-first, DP λ ≤ 0.8 (claim in theory draft) | true in all 2 × 3 × 3 cases |
-| Existing test suite | 55 passed, 1 skipped (Political Blogs data not downloaded; pre-existing) |
+| Parameter-sweep base = homophily sweep at ratio 0.2 (Matthew's table) | identical to every printed digit (40 values) |
+| Local search: DP greedy's shortfall on small graphs = brute-force section's table | all 8 rows identical (means, CIs, % optimal) |
+| Local search: DP greedy on the SBM = λ grid at λ = 1, 2 | identical (PoF 2.114, 2.197) |
+| Prop. 2 closed form vs exact enumeration with the simulator | K ∈ {1, 2, 3}, 5 values of p, 4 of a_v; to 1e-9 |
+| Props. 3, 4, 5 vs brute force / random instances | Prop. 3: 9000 + 1000; Prop. 4: 2000; Prop. 5: 2000 |
+| Prop. R (monotonicity) exhaustive per world | 300 random worlds |
+| Every number in the three LaTeX drafts vs the `figures/*.md` tables | checked; 7 errors found and fixed before commit |
+| Drafts compile (scratch wrapper; only `sec:brute` unresolved, defined in a1.tex) | yes |
 
 ## Open questions for you / Matthew
 
-- Proposition 2 is about saved; Proposition 2′ (converted) is shown only near
-  p = 1. Worth extending, or is "breaks for both outcomes, at every p for
-  saved" enough?
+- Proposition 2 is shown for saved at every p; the converted counterexample
+  (2′) only near p = 1. Is that enough for the paper?
 - Matthew's brute-force section says rejection breaks submodularity "even for
-  total blocking". Propositions 1–2 now back that up; he may want to cite them.
+  total blocking"; Propositions 1–2 now prove it, and he may want to cite
+  them.
+- The yield-matrix item (goal 2, unassigned) overlaps with finding 7: the
+  within-group yields already predict the converted seed split well, so the
+  matrix version mainly needs to fix saved (shielding).
