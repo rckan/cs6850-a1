@@ -61,15 +61,24 @@ def lam_star(bH, bL, wH, wL):
     return wH * wL * (bH - bL) / (bH * wL + bL * wH) if bH > bL else 0.0
 
 
+def equal_rate_share(bH, bL, wH, wL):
+    """Ceiling model's equal-rate split: share of the budget placed in L (Claim 1 / Prop. 4)."""
+    return (bH / wH) / (bH / wH + bL / wL)
+
+
 def analyze(grid_rows, yield_rows):
     refs = {(r["mu_low"], r["draw"]): r for r in grid_rows if r["lam"] is None}
-    out = dict(dom={}, n_low={}, w_H={}, lam_star={}, lam_star_acc={})
+    out = dict(dom={}, n_low={}, w_H={}, lam_star={}, lam_star_acc={}, eq_share={}, wf_low={})
     for mu in MU_LOWS:
         wh = [r["exposed"]["H"] / sum(r["exposed"].values()) for r in refs.values() if r["mu_low"] == mu]
         out["w_H"][mu] = mean_ci(wh)
         ys = [y for y in yield_rows if y["mu_low"] == mu]
         for o in OUTCOMES:
             out["lam_star"][(o, mu)] = mean_ci([lam_star(y["b"][o]["H"], y["b"][o]["L"], y["w"]["H"], y["w"]["L"]) for y in ys])
+            out["eq_share"][(o, mu)] = mean_ci([equal_rate_share(y["b"][o]["H"], y["b"][o]["L"], y["w"]["H"], y["w"]["L"]) for y in ys])
+            for k in KS:
+                out["wf_low"][(o, mu, k)] = mean_ci([r["results"][o]["Worst-first greedy"][str(k)]["n_low"]
+                                                     for r in refs.values() if r["mu_low"] == mu])
         # acceptance-only yields (b_g = b a_g): realized group means of a_v from the config's draw
         a_ratio = MAXIMIN_CONFIG["mu_high"] / mu
         out["lam_star_acc"][mu] = mean_ci([lam_star(a_ratio, 1.0, y["w"]["H"], y["w"]["L"]) for y in ys])
@@ -134,6 +143,15 @@ def plot(grid_rows, yield_rows):
     for mu in MU_LOWS:
         lines.append(f"| {mu:g} | {fmt(a['w_H'][mu])} | {fmt(a['lam_star'][('saved', mu)])} | "
                      f"{fmt(a['lam_star'][('converted', mu)])} | {fmt(a['lam_star_acc'][mu])} |")
+    lines += ["", "## Seeds in L: ceiling model's equal-rate split vs. simulation (Prop. 4 plateau)\n",
+              "| outcome | μ_L | k | predicted (k × equal-rate share) | DP greedy λ=0.8 | DP greedy λ=0.9 | worst-first |",
+              "|---|---|---|---|---|---|---|"]
+    for o in OUTCOMES:
+        for mu in MU_LOWS:
+            for kk in KS:
+                pm, ph = a["eq_share"][(o, mu)]
+                lines.append(f"| {o} | {mu:g} | {kk} | {fmt((kk * pm, kk * ph))} | {fmt(a['n_low'][(o, mu, kk, 0.8)])} | "
+                             f"{fmt(a['n_low'][(o, mu, kk, 0.9)])} | {fmt(a['wf_low'][(o, mu, kk)])} |")
     lines += ["", "## Share of draws where DP greedy is Pareto-dominated (by total greedy or worst-first, same draw)\n",
               "| outcome | μ_L | k | " + " | ".join(f"λ={l:g}" for l in LAMBDAS) + " |",
               "|---|---|---|" + "---|" * len(LAMBDAS)]
