@@ -113,3 +113,44 @@ def test_aggregate_means_and_intervals():
     assert "seeds" not in agg and agg["name"] == "a"
     assert [p[0] for p in agg["pts"]] == pytest.approx([2.0, 3.0])  # lists match up to the shortest
 
+
+# --- Synthetic look-alikes (shielding experiment) ---
+
+def _block_counts(G, groups):
+    out = {"HH": 0, "LL": 0, "HL": 0}
+    for u, v in G.edges:
+        out["HL" if groups[u] != groups[v] else groups[u] * 2] += 1
+    return out
+
+
+def test_within_group_r_on_cliques():
+    # Two 5-cliques joined by one edge: within-group degree 4 everywhere, so R = p * 3.
+    G = nx.disjoint_union(nx.complete_graph(5), nx.complete_graph(5))
+    G.add_edge(0, 5)
+    groups = np.array(["H"] * 5 + ["L"] * 5)
+    assert graphs.within_group_r(G, groups, 0.1) == pytest.approx({"H": 0.3, "L": 0.3})
+    within, cross = graphs.group_degrees(G, groups)
+    assert within.tolist() == [4] * 10 and cross.sum() == 2
+
+
+def test_rewire_keeps_degrees_and_blocks():
+    G, groups = graphs.two_group_sbm(60, 40, 0.2, 0.05, seed=3)
+    R, g2 = graphs.rewire_within_blocks(G, groups, seed=4)
+    assert dict(R.degree()) == dict(G.degree())
+    assert graphs.group_degrees(R, g2)[1].tolist() == graphs.group_degrees(G, groups)[1].tolist()
+    assert _block_counts(R, g2) == _block_counts(G, groups)
+    assert set(map(frozenset, R.edges)) != set(map(frozenset, G.edges))  # it did rewire
+    assert nx.number_of_selfloops(R) == 0
+
+
+def test_look_alikes_match_blocks_on_average():
+    G, groups = graphs.two_group_sbm(80, 40, 0.15, 0.03, seed=5)
+    target = _block_counts(G, groups)
+    for make in (graphs.block_matched_sbm, graphs.degree_corrected_sbm):
+        counts = [_block_counts(*make(G, groups, seed=s)) for s in range(20)]
+        for key in target:
+            assert np.mean([c[key] for c in counts]) == pytest.approx(target[key], rel=0.05), (make.__name__, key)
+    # The degree-corrected version also keeps each node's expected degree.
+    deg = np.array([d for _, d in sorted(G.degree())])
+    mean_deg = np.mean([[d for _, d in sorted(graphs.degree_corrected_sbm(G, groups, seed=s)[0].degree())] for s in range(40)], axis=0)
+    assert np.corrcoef(deg, mean_deg)[0, 1] > 0.9

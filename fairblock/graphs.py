@@ -99,3 +99,113 @@ def load_polblogs(low="conservative"):
     G = nx.parse_gml(text, label="id")
     side = {v: ("liberal", "conservative")[d["value"]] for v, d in G.nodes(data=True)}
     return from_labels(G, side, low)
+
+
+# --- Synthetic look-alikes of a labeled network (shielding experiment) ---
+
+def block_sbm(n_high, n_low, p_hh, p_ll, p_hl, seed=None):
+    """Two-group SBM with its own edge probability inside H, inside L and across."""
+    G = nx.stochastic_block_model([n_high, n_low], [[p_hh, p_hl], [p_hl, p_ll]], seed=seed)
+    return G, np.array(["H"] * n_high + ["L"] * n_low)
+
+
+def group_degrees(G, groups):
+    """(within, cross): each node's number of neighbors in its own / the other group."""
+    n = G.number_of_nodes()
+    within, cross = np.zeros(n, dtype=int), np.zeros(n, dtype=int)
+    for u, v in G.edges:
+        if groups[u] == groups[v]:
+            within[u] += 1
+            within[v] += 1
+        else:
+            cross[u] += 1
+            cross[v] += 1
+    return within, cross
+
+
+def within_group_r(G, groups, p):
+    """{g: branching factor of an IC cascade that stays inside g}.
+
+    p * E[k(k-1)] / E[k] over within-group degrees k: the mean number of new
+    nodes of g a node reached by an edge infects through edges inside g. Below 1
+    a rumor dies out inside g on its own, so g's exposure must come from the other
+    group, and blocking there shields g.
+    """
+    within, _ = group_degrees(G, groups)
+    out = {}
+    for g in ("H", "L"):
+        k = within[groups == g].astype(float)
+        out[g] = float(p * (k * (k - 1)).mean() / k.mean()) if k.mean() > 0 else 0.0
+    return out
+
+
+def block_matched_sbm(G, groups, seed=None):
+    """SBM with G's group sizes and expected edge counts inside H, inside L and across,
+    but Poisson degrees: keeps the block structure, drops degree heterogeneity."""
+    nh, nl = int((groups == "H").sum()), int((groups == "L").sum())
+    m = {"HH": 0, "LL": 0, "HL": 0}
+    for u, v in G.edges:
+        m["HL" if groups[u] != groups[v] else groups[u] * 2] += 1
+    G2, g2 = block_sbm(nh, nl, m["HH"] / (nh * (nh - 1) / 2), m["LL"] / (nl * (nl - 1) / 2), m["HL"] / (nh * nl), seed=seed)
+    return G2, g2
+
+
+def degree_corrected_sbm(G, groups, seed=None):
+    """Degree-corrected SBM fitted to G (Chung-Lu within and across groups).
+
+    Node v keeps its group and, in expectation, its numbers of within-group and
+    cross-group neighbors: within a group, edge (u, v) appears with probability
+    min(1, w_u w_v / sum(w)); across, min(1, c_u c_v / m_cross). Clipping at 1
+    slightly lowers the largest hubs' degrees. Node numbering follows G.
+    """
+    rng = np.random.default_rng(seed)
+    n = G.number_of_nodes()
+    within, cross = group_degrees(G, groups)
+    P = np.zeros((n, n))
+    for g in ("H", "L"):
+        idx = np.flatnonzero(groups == g)
+        w = within[idx].astype(float)
+        P[np.ix_(idx, idx)] = np.outer(w, w) / w.sum()
+    h, l = np.flatnonzero(groups == "H"), np.flatnonzero(groups == "L")
+    m_cross = cross[h].sum()
+    if m_cross:
+        block = np.outer(cross[h], cross[l]) / m_cross
+        P[np.ix_(h, l)] = block
+        P[np.ix_(l, h)] = block.T
+    np.minimum(P, 1, out=P)
+    iu = np.triu_indices(n, k=1)
+    keep = rng.random(len(iu[0])) < P[iu]
+    G2 = nx.Graph()
+    G2.add_nodes_from(range(n))
+    G2.add_edges_from(zip(iu[0][keep].tolist(), iu[1][keep].tolist()))
+    return G2, groups.copy()
+
+
+def rewire_within_blocks(G, groups, swaps_per_edge=10, seed=None):
+    """Random double-edge swaps that keep every node's numbers of within-group and
+    cross-group neighbors (so also the edge counts inside H, inside L and across):
+    (a, b), (c, d) -> (a, d), (c, b), only when a, c and b, d are in the same groups.
+    Destroys clustering, cores and other higher-order structure."""
+    rng = np.random.default_rng(seed)
+    edges = [tuple(e) for e in G.edges]
+    present = set(frozenset(e) for e in edges)
+    m = len(edges)
+    for _ in range(swaps_per_edge * m):
+        i, j = rng.integers(m, size=2)
+        if i == j:
+            continue
+        a, b = edges[i] if rng.random() < 0.5 else edges[i][::-1]
+        c, d = edges[j] if rng.random() < 0.5 else edges[j][::-1]
+        if groups[a] != groups[c] or groups[b] != groups[d] or len({a, b, c, d}) < 4:
+            continue
+        e1, e2 = frozenset((a, d)), frozenset((c, b))
+        if e1 in present or e2 in present:
+            continue
+        present -= {frozenset((a, b)), frozenset((c, d))}
+        present |= {e1, e2}
+        edges[i], edges[j] = (a, d), (c, b)
+    G2 = nx.Graph()
+    G2.add_nodes_from(range(G.number_of_nodes()))
+    G2.add_edges_from(edges)
+    return G2, groups.copy()
+
