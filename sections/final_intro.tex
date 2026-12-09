@@ -9,7 +9,7 @@ Misinformation spreads through social networks as a cascade, and one way to limi
 
 All of these assume that groups differ only in their position in the network: once the truth reaches a node, the node adopts it. In practice, groups differ in how readily they accept a correction. CICMB \cite{cicmb} models this with a per-user bias, but draws the bias independently of group and does not consider fairness. Our exploratory study \cite{exploratory} proposed combining the two. Each group has a mean acceptance, a node that rejects the truth stays exposed to the rumor, and maximin and parity seeding can then be compared on one $500$-node network. This report tests which of those single-network findings hold in general.
 
-\textbf{Contributions.}
+\textbf{What this report adds.}
 \begin{itemize}
 \item A model of fair blocking with group-dependent acceptance, with two outcomes (saved and converted). We show that rejection breaks submodularity even for total blocking, and we give a simple allocation model for the price of fairness (Section~\ref{sec:model}).
 \item A rerun of the core experiments over $20$ independent networks with confidence intervals (Section~\ref{sec:core}). Shielding and parity's leveling down hold up. Two single-network results do not: maximin's agreement with the allocation model, and the size of maximin's tie-break advantage.

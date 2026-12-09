@@ -72,7 +72,7 @@ DP, $\lambda=2$ & $2.4$ & $0.562$ & $0.526$ & $0.044$ & $1.13$ \\
 \end{table}
 
 \begin{itemize}
-\item \emph{Strict parity buys a smaller gap, not a better worst group.} At $\lambda=2$, DP greedy's worst rate ($0.148\pm0.005$) is about the same as worst-first's ($0.143\pm0.004$; paired over draws it is $0.005\pm0.004$ higher) and soft-min's ($0.146\pm0.003$), at a PoF of $2.20$ against about $1.55$. The extra cost closes the gap from $0.10$ to $0.02$ by holding the receptive group back: $H$'s converted rate falls from $0.24$ under worst-first to $0.16$.
+\item \emph{Strict parity buys a smaller gap, not a better worst group.} At $\lambda=2$, DP greedy's worst rate ($0.148\pm0.005$) is about the same as worst-first's and soft-min's, at a PoF of $2.20$ against about $1.55$. The extra cost closes the gap from $0.10$ to $0.02$ by holding the receptive group back: $H$'s converted rate falls from $0.24$ under worst-first to $0.16$.
 \item \emph{Looser parity moves toward maximin.} With $\lambda=0.7$ DP greedy is within noise of both maximin methods (PoF $1.53$, worst rate $0.145$); Section~\ref{sec:params} sweeps $\lambda$ across settings.
 \item \emph{On saved nodes there is little to choose between.} The maximin methods match total greedy within noise on total and worst rate, and strict parity gives up $0.07$ of total and $0.03$ of worst rate for a smaller gap.
 \end{itemize}
