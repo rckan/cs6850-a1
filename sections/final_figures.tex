@@ -16,6 +16,8 @@
 
 \inlinefig{figures/sweep_rumor_origin.pdf}{fig:rumor}{Rumor-origin sweep (Section~\ref{sec:rumor}): number of the $5$ rumor seeds placed in $L$, $\mu_L=0.3$, $k=10$. Left: price of fairness; middle: worst group's rate; right: seeds placed in $L$. Top: \emph{saved}; bottom: \emph{converted}. $20$ draws per value, $95\%$ CIs.}
 
-\inlinefig{figures/sweep_parameters.pdf}{fig:params}{\textbf{Preliminary (smaller run).} One-at-a-time parameter sweeps (Section~\ref{sec:params}). Rachel: caption to follow with the full run.}
+\inlinefig{figures/sweep_parameters.pdf}{fig:params}{One-at-a-time sweeps at $\mu_L=0.3$, $k=10$ (Section~\ref{sec:params}): share of nodes in $L$, acceptance spread $\sigma$, IC probability $p$ and number of rumor seeds (columns). Rows: price of fairness on saved and converted (dotted line: no cost), and the worst group's saved and converted rate. DP greedy uses $\lambda=2$. Lines are means over $20$ draws; bands are $95\%$ confidence intervals; dashed lines mark the exploratory setting.}
 
-\inlinefig{figures/parity_lambda_grid.pdf}{fig:lambda-grid}{\textbf{Preliminary (smaller run).} DP greedy's $\lambda$ sweep at several $\mu_L$ and $k$ (Section~\ref{sec:params}). Rachel: caption to follow with the full run.}
+\inlinefig{figures/parity_moderate_sweeps.pdf}{fig:moderate}{Moderate ($\lambda=0.9$, dashed) against strict ($\lambda=2$, solid) parity and worst-first greedy across the one-at-a-time sweeps, converted outcome, $\mu_L=0.3$, $k=10$, same $20$ draws. Top: price of fairness; bottom: worst group's converted rate. Bands are $95\%$ confidence intervals; dashed vertical lines mark the exploratory setting.}
+
+\inlinefig{figures/parity_lambda_grid.pdf}{fig:lambda}{DP greedy's parity weight $\lambda$ from $0$ to $8$ (points joined in $\lambda$ order) at three budgets (shades) and $\mu_L\in\{0.3,0.5,0.7\}$, against total greedy (circles) and worst-first greedy (diamonds) on the same draws. Each point is a mean over $20$ independent networks. Up and to the left is better (higher total, smaller gap). Top: \emph{saved}; bottom: \emph{converted}.}

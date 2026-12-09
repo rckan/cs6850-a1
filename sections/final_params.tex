@@ -1,9 +1,51 @@
-% Final report (roadmap goal 1): Rachel's sweeps. \input from final.tex.
-% Scripts: experiments/sweep_parameters.py, experiments/parity_lambda_grid.py.
-% Numbers: figures/sweep_parameters.md, figures/parity_lambda_grid.md (currently from smaller runs; full runs in progress).
+% Final report (roadmap goal 1): Rachel's sweeps, from sections/parity_sweeps.tex (PR #3; her draft, pending her review).
+% Numbers: figures/parity_lambda_grid.md, figures/sweep_parameters.md, figures/parity_moderate_sweeps.md (20 draws).
+% Regenerate: python -m experiments.parity_lambda_grid / sweep_parameters / parity_moderate_sweeps (--plot-only).
 
-\textbf{Other parameters.}
-\placeholder{Rachel (in progress). One-at-a-time sweeps of the share of nodes in $L$, the acceptance spread $\sigma$, the IC probability $p$ and the number of rumor seeds, at $\mu_L=0.3$ and $k=10$ over $20$ draws (\texttt{experiments/sweep\_parameters.py}, Fig.~\ref{fig:params}). Fill in from \texttt{figures/sweep\_parameters.md} once the full runs finish.}
+\placeholder{Proposition~3 (Pareto optimality of $F_\lambda$) is in Rachel's theory section (\texttt{sections/theory\_parity.tex}), which is not yet in this report. Add that section, or restate the result here.}
 
-\textbf{The parity penalty at other $\mu_L$ and $k$.}
-\placeholder{Rachel (in progress). DP greedy's $\lambda$ sweep at $\mu_L\in\{0.3,0.5,0.7\}$ and $k\in\{5,10,20\}$, with total greedy and worst-first as references on the same draws (\texttt{experiments/parity\_lambda\_grid.py}, Fig.~\ref{fig:lambda-grid}). Key question from Section~\ref{sec:compare}: does some loose $\lambda$ still match maximin at other settings? Fill in from \texttt{figures/parity\_lambda\_grid.md} once the full runs finish.}
+\subsubsection*{How strict should parity be?}
+
+Our earlier comparisons used one parity weight, $\lambda=2$, on one network. Here we sweep $\lambda\in\{0,0.5,0.7,0.8,0.9,1,2,8\}$ for DP greedy at $\mu_L\in\{0.3,0.5,0.7\}$ and $k\in\{5,10,20\}$, on $20$ independent draws of the SBM (new network, rumor seeds, acceptance noise and worlds), with total greedy and worst-first greedy run on the same draws. The grid is dense near $w_H=E_H/E\approx0.83$ (mean over draws), where Proposition~3 predicts a change. Table~\ref{tab:lambda} gives the converted outcome at $k=10$; Fig.~\ref{fig:lambda} shows all settings.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\hline
+& \multicolumn{2}{c}{$\mu_L=0.3$} & \multicolumn{2}{c}{$\mu_L=0.5$} & \multicolumn{2}{c}{$\mu_L=0.7$} \\
+& PoF & worst & PoF & worst & PoF & worst \\
+\hline
+Total greedy & $1$ & $0.077$ & $1$ & $0.150$ & $1$ & $0.246$ \\
+Worst-first & $1.56$ & $0.143$ & $1.32$ & $0.202$ & $1.18$ & $0.284$ \\
+DP, $\lambda=0.5$ & $1.18$ & $0.119$ & $1.12$ & $0.185$ & $1.11$ & $0.274$ \\
+DP, $\lambda=0.7$ & $1.53$ & $0.145$ & $1.34$ & $0.203$ & $1.21$ & $0.287$ \\
+DP, $\lambda=0.9$ & $2.11$ & $\mathbf{0.155}$ & $1.60$ & $0.209$ & $1.26$ & $\mathbf{0.289}$ \\
+DP, $\lambda=2$ & $2.20$ & $0.148$ & $1.94$ & $0.186$ & $1.37$ & $0.273$ \\
+DP, $\lambda=8$ & $2.42$ & $0.140$ & $2.07$ & $0.174$ & $1.55$ & $0.248$ \\
+\hline
+\end{tabular}
+\caption{Converted outcome, $k=10$, means over $20$ draws. PoF is total greedy's total over the method's on the same draw; ``worst'' is the worst group's converted rate. The best worst-group rate in each column is at $\lambda=0.8$--$0.9$ ($0.210$ at $\lambda=0.8$ for $\mu_L=0.5$). CIs are at most $\pm0.11$ for PoF and $\pm0.009$ for rates (\texttt{figures/parity\_lambda\_grid.md}).}
+\label{tab:lambda}
+\end{table}
+
+\textbf{The worst group does best at $\lambda\approx w_H$, and maximin sits on the parity front.} As $\lambda$ grows from $0$, DP greedy moves seeds into $L$ and the worst-group rate rises, peaking at $\lambda$ between $0.7$ and $0.9$ in every $(\mu_L,k)$ setting. Near that point DP greedy reproduces worst-first greedy almost exactly: at $\mu_L=0.3$, $k=10$, $\lambda=0.7$ gives PoF $1.53$, worst rate $0.145$ and $7.85$ seeds in $L$, against worst-first's $1.56$, $0.143$ and $8.1$. At the peak DP greedy is slightly \emph{better} for the worst group than worst-first, by $0.005$--$0.012$ at $k=10$ (paired over draws, $95\%$ CIs exclude $0$), at a higher price ($2.11$ vs.\ $1.56$ at $\mu_L=0.3$). So, on converted nodes, maximin and parity are not different trade-offs: worst-first greedy is roughly one point on the parity front.
+
+\textbf{Past the peak, strict parity levels down.} For $\lambda\ge2$ both groups lose. At $\mu_L=0.3$, $k=10$, going from $\lambda=0.9$ to $8$ lowers $r_H$ from $0.168$ to $0.145$ and $r_L$ from $0.157$ to $0.143$ while the PoF rises from $2.11$ to $2.42$. This is the Pareto-dominated choice that Proposition~3 allows only for $\lambda>w_H$. At $\mu_L=0.5$ and $0.7$, strict parity even overshoots: on average $L$ ends \emph{ahead} ($r_L=0.202$ vs.\ $r_H=0.187$ at $\mu_L=0.5$, $\lambda=2$), so $H$ becomes the worst group. Our exploratory value $\lambda=2$ lies past the peak in all nine $(\mu_L,k)$ settings, so the high price we reported for strict parity was partly a choice of $\lambda$: $\lambda\approx w_H$ gives a higher worst-group rate at a lower price.
+
+\textbf{Saved: parity never helps.} On saved nodes at $k=10$, no $\lambda$ raises the worst group's rate by more than $0.005$ over total greedy (within noise), and $\lambda\ge2$ lowers it (by $0.03$--$0.06$ at $\mu_L=0.3$, $k=10$) at a PoF of $1.12$--$1.21$. Worst-first does no better than total greedy either ($0.558$ vs.\ $0.557$): with shielding, fairness-blind seeding already protects $L$ about as well as any method we tried.
+
+\subsubsection*{Robustness to the parameters we held fixed}
+
+We vary, one at a time, the share of nodes in $L$ ($0.1$--$0.5$, with homophily and mean degree held fixed), the acceptance spread $\sigma$ ($0$--$0.3$), the IC probability $p$ ($0.05$--$0.12$) and the number of rumor seeds ($1$--$20$), with $\mu_L=0.3$, $k=10$ and DP greedy at $\lambda=2$ as in the homophily sweep (20 draws each; Fig.~\ref{fig:params}). The base setting reproduces the homophily sweep's ratio-$0.2$ results exactly.
+
+\textbf{Acceptance spread does not matter.} Every method's PoF and worst-group rate are flat in $\sigma$ (e.g.\ worst-first's converted PoF $1.56$--$1.69$, worst rate $0.143$--$0.150$). The results depend on the groups' mean acceptance, not on how individuals vary around it.
+
+\textbf{Strict parity fails worst when $L$ is small or $p$ is extreme.} With $10\%$ of nodes in $L$, worst-first raises the worst converted rate from $0.103$ (total greedy) to $0.256$ at PoF $1.39$, while strict parity reaches only $0.179$ at PoF $2.08$, and its worst group is $H$ ($r_L=0.201$): it overshoots. At $p=0.05$ the same happens (worst rate $0.067$ vs.\ worst-first's $0.126$, with $r_L=0.098$). On saved nodes at $p=0.12$, strict parity is Pareto-dominated by fairness-blind seeding: worst rate $0.406$ and total $0.426$, against total greedy's $0.474$ and $0.625$.
+
+\textbf{More rumor seeds make maximin expensive but not soft-min.} From $1$ to $20$ rumor seeds, worst-first's converted PoF rises from $1.39$ to $1.91$, while soft-min greedy's stays between $1.48$ and $1.60$ at a similar worst-group rate ($0.123$ vs.\ $0.126$ at $20$ seeds). Every method's saved rates fall as rumor seeds are added (worst saved rate $0.74\to0.28$ for total greedy), consistent with FWRRS's finding that fairness gets harder with more rumor sources.
+
+\textbf{Moderate parity is robust; strict parity is dominated everywhere.} Rerunning DP greedy at $\lambda=0.9$ on the same settings and draws (Fig.~\ref{fig:moderate}; the base setting reproduces the $\lambda$ sweep exactly), it reaches a higher worst converted rate \emph{and} a lower PoF than $\lambda=2$ in all $17$ settings, e.g.\ with $10\%$ of nodes in $L$, worst rate $0.245$ at PoF $1.37$ against $0.179$ at $2.08$. Against worst-first its worst rate is within $-0.011$ to $+0.014$ in every setting except $p=0.05$ ($0.094$ vs.\ $0.126$), usually at a higher price (e.g.\ PoF $1.90$ vs.\ $1.26$ at $p=0.12$, for $+0.014$). On saved nodes $\lambda=0.9$ costs $1.02$--$1.18$ and moves the worst rate by at most $0.012$ except at $p=0.05$ ($-0.045$).
+
+\textbf{Limits.} One-at-a-time sweeps around one base setting; parity at two values of $\lambda$; greedy rather than optimal seed sets (Section~\ref{sec:brute}).
