@@ -38,6 +38,13 @@ summary at the top is written last.
   converted: PoF 2.467, frac 0.149; total greedy 0.367 / 0.689).
 - 00:45 Queued, detached, after the sweeps: welfare sweep → local search →
   theory checks.
+- 00:46 Drafted `sections/theory_parity.tex` (LaTeX of the propositions).
+- 01:21 Both sweeps finished (exit 0). Cross-checks passed (below).
+  Drafted `sections/parity_sweeps.tex` + figures file; every number checked
+  against the tables (three wrong numbers found and fixed before commit).
+- Fixed a claim in the theory draft that the data contradicted ("our methods
+  end up with r_H ≥ r_L"): it holds on average for total greedy, worst-first
+  and DP greedy up to λ = 0.8, but strict parity often puts L ahead.
 
 ## Decisions
 
@@ -87,6 +94,10 @@ summary at the top is written last.
 | `tests/test_propositions.py` (393 tests, exact enumeration) | pass |
 | `tests/test_pareto_ceiling.py` (5 tests) | pass |
 | welfare smoke test: α = 1 equals total greedy | 18 / 18 |
+| λ grid reproduces Experiment C (`parity_pareto`) at draw 0, μ_L = 0.3, k = 10 | 16 / 16 identical seed sets and totals |
+| Parameter sweep base = homophily sweep at ratio 0.2 (20-draw means) | identical to every printed digit (40 values) |
+| H leads on average for total greedy, worst-first, DP λ ≤ 0.8 (claim in theory draft) | true in all 2 × 3 × 3 cases |
+| Existing test suite | 55 passed, 1 skipped (Political Blogs data not downloaded; pre-existing) |
 
 ## Open questions for you / Matthew
 

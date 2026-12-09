@@ -34,8 +34,7 @@ Let $w_c=E_c/E$ and $F_\lambda(r)=\sum_c w_c r_c-\lambda(\max_c r_c-\min_c r_c)$
 
 \emph{Proof.} (i) For a direction $d\ge0$, $d\ne0$, the one-sided derivative of $F_\lambda$ is $\sum_c w_c d_c-\lambda(\max_{c\in M}d_c-\min_{c\in m}d_c)$, with $M$, $m$ the groups attaining the max and min rate. Letting $c^*\in M$ attain $\max_{c\in M}d_c$, it is at least $\sum_{c\ne c^*}w_c d_c+(w_{c^*}-\lambda)d_{c^*}>0$. (ii) With all rates equal to $\rho$, raising $r_g$ by $\delta$ changes $F_\lambda$ by $(w_g-\lambda)\delta<0$. (iii) $\partial W_\alpha/\partial r_c=E_c r_c^{\alpha-1}>0$. \hfill$\square$
 
-Restricted to $r_H\ge r_L$, where our methods end up in % TODO: fill share from lambda grid
-most draws, the same argument gives the threshold $w_H$: \emph{parity can prefer a Pareto-dominated outcome only when $\lambda>w_H$} (about $0.82$ in our SBM). Below $w_H$ it trades $H$'s rate for $L$'s but never lowers both. Leximin maximizers are Pareto-optimal too; plain maximin maximizers are only weakly so.
+While $H$ leads ($r_H\ge r_L$; on average this holds for total greedy, worst-first and DP greedy up to $\lambda=0.8$ in all our settings), the same argument gives the threshold $w_H$: \emph{parity can prefer a Pareto-dominated outcome only when $\lambda>w_H$} (about $0.82$ in our SBM). Below $w_H$ it trades $H$'s rate for $L$'s but never lowers both. Leximin maximizers are Pareto-optimal too; plain maximin maximizers are only weakly so.
 
 \textbf{Proposition 4 (parity is all-or-nothing in the ceiling model).} \emph{In the ceiling model below saturation, with yields $\beta_H>\beta_L$ per seed ($r_g=\beta_g k_g/E_g$), the maximizer of $F_\lambda$ puts every seed in $H$ if $\lambda<\lambda^*$ and is the equal-rate split if $\lambda>\lambda^*$, where}
 \[
