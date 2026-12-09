@@ -16,7 +16,7 @@ Status per result:
 | R | With rejection, saved and converted stay monotone | full proof (induction on time) | exhaustive per world, 300 random worlds |
 | 3 | F_λ maximizers are Pareto-optimal iff λ < min_c w_c; welfare maximizers always are | full proof | random checks (`test_pareto_ceiling.py`) |
 | 4 | Ceiling model: F_λ is all-or-nothing in λ (threshold λ*), welfare is continuous | full proof | brute force over splits, 2000 random instances |
-| 5 | Ceiling model: diversity constraints keep r_H/r_L = ρ; 1 ≤ PoF_DC ≤ min(1/w_H, PoF_maximin) | full proof | brute force over splits, 2000 random instances |
+| 5 | Ceiling model: diversity constraints (Tsang et al.'s node-count shares ν_g) put k ν_L seeds in L; PoF_DC = 1/(ν_H + ν_L/ρ) ≤ 1/ν_H, and DC costs no more than maximin iff ν_L ≤ maximin's share of L seeds. With exposure shares (ν = w): r_H/r_L = ρ and PoF_DC ≤ min(1/w_H, PoF_maximin) | full proof | brute force over splits, 2000 + 2000 random instances |
 
 What is **not** repeated from the exploratory paper: the F_λ decomposition
 (F = (w_H − λ) r_H + (w_L + λ) r_L when H leads) and the ceiling-model welfare
@@ -269,32 +269,70 @@ comes from what the ceiling model leaves out.
 ## Proposition 5 (diversity constraints in the ceiling model)
 
 Same ceiling model as Proposition 4, yield ratio ρ = β_H / β_L ≥ 1. The
-diversity constraint (DC) asks that each group do at least as well as with
-its size-proportional share of the budget used on its own; with no spillover
-that is k_L ≥ k w_L (size measured by exposure, as elsewhere in the ceiling
-model).
+diversity constraint (DC) of Tsang et al. asks that each group do at least as
+well as it could on its own with its share of the budget, where the share is
+proportional to the group's **number of nodes**: k ν_g with ν_g = n_g / n. With
+no spillover, group g's own-share rate is β_g k ν_g / E_g, so the constraint
+r_g ≥ β_g k ν_g / E_g is just k_g ≥ k ν_g. Note that ν_g (size) and
+w_g = E_g / E (exposure) differ in general: in our SBM, L holds ν_L = 0.3 of the
+nodes but only w_L ≈ 0.18 of the exposure.
 
-*Claim.* Below saturation, the DC optimum puts exactly k w_L seeds in L, and
+Let s* = ρ w_L / (w_H + ρ w_L) be maximin's share of seeds in L (the equal-rate
+split of Claim 1, k_g ∝ E_g / β_g).
 
-- r_H / r_L = ρ: DC leaves the yield gap exactly as it is;
-- PoF_DC = 1 / (w_H + w_L / ρ), which is at most 1 / w_H however large ρ gets;
-- PoF_DC ≤ PoF_maximin = w_H + ρ w_L, with equality iff ρ = 1.
+*Claim.* Below saturation, the DC optimum puts exactly k ν_L seeds in L, and
 
-*Proof.* Total = β_H k_H + β_L k_L decreases in k_L (β_H ≥ β_L), so the
-optimum is the smallest feasible k_L = k w_L. Then r_H = β_H k w_H / E_H =
-β_H k / E and r_L = β_L k / E, so r_H / r_L = ρ, and the total is
-k (β_H w_H + β_L w_L), giving PoF_DC = β_H / (β_H w_H + β_L w_L). Finally
-(w_H + w_L/ρ)(w_H + ρ w_L) = w_H² + w_L² + w_H w_L (ρ + 1/ρ) ≥ (w_H + w_L)² = 1,
-since ρ + 1/ρ ≥ 2. ∎
+- r_H / r_L = ρ · (ν_H w_L) / (ν_L w_H): DC narrows the yield gap by the
+  factor by which L's size share exceeds its exposure share (and widens it if
+  L's size share is the smaller one);
+- PoF_DC = 1 / (ν_H + ν_L / ρ), which is at most 1 / ν_H however large ρ gets;
+- PoF_DC ≤ PoF_maximin = w_H + ρ w_L iff ν_L ≤ s*, with equality iff ν_L = s*
+  or ρ = 1. So DC can cost more than maximin: when L is large but rarely
+  reached, DC gives it more seeds than equal rates would need.
 
-**Checked:** brute force over splits on 2000 random instances
-(`test_prop5_diversity_constraints`).
+*Proof.* The two constraints k_L ≥ k ν_L and k_H ≥ k ν_H add up to k, so
+together they force k_L = k ν_L. (The L constraint alone already gives this:
+total = β_H k_H + β_L k_L decreases in k_L, so the optimum is the smallest
+feasible k_L.) Then r_H = β_H k ν_H / E_H and r_L = β_L k ν_L / E_L, whose ratio
+is ρ ν_H w_L / (ν_L w_H), and the total is k (β_H ν_H + β_L ν_L), giving
+PoF_DC = β_H / (β_H ν_H + β_L ν_L) = 1 / (ν_H + ν_L / ρ).
+For the comparison, a split with share x of the seeds in L has
+PoF(x) = 1 / (1 − x (1 − 1/ρ)), which increases in x when ρ > 1. Maximin's
+split x = s* gives 1 − s* (1 − 1/ρ) = 1 / (w_H + ρ w_L), its known price. DC is
+x = ν_L, so PoF_DC ≤ PoF_maximin iff ν_L ≤ s*. ∎
 
-**Meaning.** DC is cheap but does not compensate for low receptiveness: its
-price is bounded by 1/w_H (≈ 1.2 in our SBM), while maximin's grows
-linearly in ρ. This is the roadmap's prediction for DC, now as a statement.
-**Not done:** DC in simulation (unassigned; it needs a per-group budget
-baseline, close to the existing Proportional method).
+*Special case: exposure shares (ν = w).* If the budget is split by exposure
+instead (k_L ≥ k w_L), the same proof gives r_H / r_L = ρ, so DC leaves the
+yield gap exactly as it is, and PoF_DC = 1 / (w_H + w_L / ρ) ≤ 1 / w_H.
+Here DC never costs more than maximin, because s* ≥ w_L whenever ρ ≥ 1. A
+direct proof: (w_H + w_L/ρ)(w_H + ρ w_L) = w_H² + w_L² + w_H w_L (ρ + 1/ρ) ≥
+(w_H + w_L)² = 1, since ρ + 1/ρ ≥ 2.
+
+**Checked:** brute force over splits on 2000 random instances with random ν_L,
+including instances where DC costs more than maximin
+(`test_prop5_diversity_constraints`), and on 2000 with ν = w
+(`test_prop5_exposure_shares`).
+
+**Numbers.** With the paper's values (w_H ≈ 0.82, ρ = a_H/a_L ≈ 2.9 at
+μ_L = 0.3) and ν_L = 0.3: DC puts 3 of 10 seeds in L, PoF_DC ≈ 1.24 against
+maximin's ≈ 1.34 (s* ≈ 0.39, so 3.9 of 10 seeds), and r_H / r_L ≈ 1.5 instead
+of 2.9. With exposure shares it would be 1.8 seeds in L and PoF ≈ 1.13.
+
+**Meaning.** DC does not compensate for low receptiveness as such: it gives L
+seeds for its size, whatever its acceptance. In our SBM that happens to close
+much of the rate gap at a price near maximin's, because L is 30% of the nodes
+but only 18% of the exposure. Whether DC is cheaper than maximin depends on
+how a group's size compares with how often it is reached, not on ρ alone.
+
+**Check against simulation** (`experiments/dc_sweep.py`, `figures/dc_sweep.md`;
+20 draws, k = 10): the prediction fails, because the model has no spillover.
+On the SBM, seeds in H already give L more than its own-share target, so total
+greedy meets DC in 19–20 of 20 draws for μ_L ≥ 0.3, and DC greedy puts 0 seeds
+in L at PoF 1.00 (the model: 3 seeds, PoF ≈ 1.23). DC binds only at
+μ_L = 0.15 (1.2 seeds in L, PoF 1.04). The exhaustive check on 34-node graphs
+agrees (true PoF of DC 1.00–1.10). The model's ranking, DC cheaper than
+maximin, does hold. Prop. 5 is a statement about the no-spillover model, not a
+prediction for networks with cross-group spread.
 
 ## What the simulations showed (filled in after the overnight runs)
 
