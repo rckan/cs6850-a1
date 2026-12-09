@@ -18,6 +18,6 @@ Each method is run once per outcome and scored on that outcome. Truth seeds coun
 \end{itemize}
 Seeds are chosen on $100$ sampled realizations and evaluated on $200$ others.
 
-\textbf{Many networks.} Each \emph{draw} is an independent network with its own rumor seeds, acceptance noise and realizations. All methods run on the same draws, so comparisons between methods are paired, and experiments on the base network share the same $20$ draws. We report means over the $20$ draws with $95\%$ $t$-intervals.
+\textbf{Many networks.} Each \emph{draw} is an independent network with its own rumor seeds, acceptance noise and realizations. All methods run on the same draws, so comparisons between methods are paired, and experiments on the base network share the same $20$ draws. We report means over the $20$ draws with $95\%$ $t$-intervals. The worst group's rate is taken on each draw (the lower of the two group rates) and then averaged, so it can lie below the mean of $r_L$ when $H$ is sometimes the worse-off group.
 
 The \emph{price of fairness} (PoF) is total greedy's total divided by the method's, computed on each draw and then averaged. A PoF of $1$ means no cost, and $1.5$ means total greedy blocks $50\%$ more. All figures are in Appendix~\ref{app:figures}.

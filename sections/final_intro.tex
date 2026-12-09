@@ -4,7 +4,7 @@ Misinformation spreads through social networks as a cascade, and one way to limi
 \begin{itemize}
 \item FWRRS \cite{fwrrs} maximizes the worst community's saved fraction (\emph{maximin}).
 \item Fang et al.\ \cite{fang} ask for \emph{demographic parity} (DP): equal protection rates across groups.
-\item Rahmattalabi et al.\ \cite{welfare} interpolate between these with a welfare function, and find that differences in group connectedness, more than group size, drive the price of fairness.
+\item Rahmattalabi et al.\ \cite{welfare} use a welfare function that runs from total influence to leximin, a refinement of maximin, and find that differences in group connectedness, more than group size, drive the price of fairness.
 \end{itemize}
 
 All of these assume that groups differ only in their position in the network: once the truth reaches a node, the node adopts it. In practice, groups differ in how readily they accept a correction. CICMB \cite{cicmb} models this with a per-user bias, but draws the bias independently of group and does not consider fairness. Our exploratory study \cite{exploratory} proposed combining the two. Each group has a mean acceptance, a node that rejects the truth stays exposed to the rumor, and maximin and parity seeding can then be compared on one $500$-node network. This report tests which of those single-network findings hold in general.
