@@ -5,7 +5,7 @@ summary was written last (about 02:05).
 
 ## Morning summary
 
-**State.** 15 commits on `parity-sweeps-welfare-proofs`, branched from `main`
+**State.** 17 commits on `parity-sweeps-welfare-proofs`, branched from `main`
 at 3ce9e54. Nothing pushed or merged, and `a1.tex` and Matthew's files are
 untouched. All 449 tests pass (1 skip: Political Blogs data not on this
 machine). Every experiment ran with 20 draws and passed its cross-check
@@ -51,10 +51,15 @@ against earlier results (see Verification).
    fairness-blind seeding Pareto-dominates strict parity on saved).
    Worst-first's price rises with the number of rumor seeds (1.39 → 1.91);
    soft-min's does not (1.48–1.60).
-6. **Parity's cost is not a greedy artifact that local search can remove:**
+6. **Moderate parity is robust; strict parity is dominated everywhere.**
+   λ = 0.9 has a higher worst converted rate *and* a lower PoF than λ = 2 in
+   all 17 parameter-sweep settings (e.g. 0.245 at PoF 1.37 vs 0.179 at 2.08
+   with 10% of nodes in L), and is within about ±0.014 of worst-first's
+   worst rate except at p = 0.05.
+7. **Parity's cost is not a greedy artifact that local search can remove:**
    single swaps barely help (PoF 2.20 → 2.15 at λ = 2). The choice of λ
    matters far more.
-7. **Ceiling model, recalibrated:** with each draw's first-seed yields, its
+8. **Ceiling model, recalibrated:** with each draw's first-seed yields, its
    equal-rate split predicts worst-first's seeds in L within about 2 of 10
    on converted (8.1 vs 8.1 at μ_L = 0.3, k = 10), against 4 of 10 from the
    acceptance-only version; it fails on saved (no shielding).
@@ -131,6 +136,9 @@ against earlier results (see Verification).
 - Proposition 5 (DC) with brute-force check (ba083bb, 026a108).
 - 02:00 Proved monotonicity under rejection, replacing "checked, not
   proved" (5ae9fd4).
+- 02:05 Moderate-parity rerun of the parameter sweeps (λ = 0.9); base
+  setting reproduces the λ grid exactly (40/40); paragraph and figure added
+  to the sweeps draft.
 
 ## Decisions
 
@@ -163,9 +171,9 @@ against earlier results (see Verification).
 9. **w_H stated as 0.83** in the new drafts (20-draw mean), not the
    exploratory network's 0.82.
 10. **DP greedy in the parameter sweeps uses λ = 2,** matching the homophily
-    sweep. **[your call]**: given finding 1, rerunning those sweeps with
-    λ = 0.9 as well would show whether moderate parity is also robust
-    (about 40 min of compute).
+    sweep. Given finding 1, I also reran DP greedy at λ = 0.9 on the same
+    settings and draws (`experiments/parity_moderate_sweeps.py`, about 10
+    min); it only adds results, so you can drop it.
 
 ## Verification
 
@@ -177,6 +185,7 @@ against earlier results (see Verification).
 | Parameter-sweep base = homophily sweep at ratio 0.2 (Matthew's table) | identical to every printed digit (40 values) |
 | Local search: DP greedy's shortfall on small graphs = brute-force section's table | all 8 rows identical (means, CIs, % optimal) |
 | Local search: DP greedy on the SBM = λ grid at λ = 1, 2 | identical (PoF 2.114, 2.197) |
+| Moderate-parity rerun: base setting = λ grid at λ = 0.9, μ_L = 0.3, k = 10 | 40 / 40 identical seed sets and totals |
 | Prop. 2 closed form vs exact enumeration with the simulator | K ∈ {1, 2, 3}, 5 values of p, 4 of a_v; to 1e-9 |
 | Props. 3, 4, 5 vs brute force / random instances | Prop. 3: 9000 + 1000; Prop. 4: 2000; Prop. 5: 2000 |
 | Prop. R (monotonicity) exhaustive per world | 300 random worlds |
