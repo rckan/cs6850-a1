@@ -50,3 +50,6 @@ Other multi-draw sweeps (same flags: `--draws`, `--processes`, `--plot-only`):
 
 Exact checks of the propositions are tests: `pytest tests/test_propositions.py
 tests/test_pareto_ceiling.py tests/test_welfare.py` (about 4 min).
+- `parity_moderate_sweeps`: DP greedy at λ = 0.9 on the parameter sweeps' settings
+  and draws, compared draw by draw with the stored λ = 2 results. Needs
+  `results/sweep_parameters.json` (about 10 min on 20 cores).
