@@ -1,0 +1,51 @@
+% Final report: full proofs for Section "Theory" (Props. 1, 2, 2', R). \input from final.tex as an appendix.
+% Source: docs/propositions.md. Machine checks: tests/test_propositions.py (exact enumeration with the simulator).
+
+Section~\ref{sec:theory} gives Propositions~3--5 with complete proofs and Propositions~1, 2 and R with sketches. Here are the full arguments.
+
+\textbf{Setting.} One world fixes the live directed edges and every node's acceptance coin. Time is discrete; seeds are active at step $0$; at each step every node activated in the previous step tries its live out-edges. An inactive node reached by the truth takes it if it accepts; one reached by the rumor (and not taking the truth that step) takes the rumor; the truth wins ties when the node accepts. A node that rejects the truth stays inactive and can still be reached by the rumor later. Seeds in $S_P$ count as saved and converted when exposed. $d(A,v)$ is the length of a shortest live path from $A$ to $v$, ignoring node states.
+
+\textbf{Proposition 1 (full acceptance).} \emph{Lemma.} With $a\equiv1$, a node $v$ becomes active at step $t=\min(d(S_P,v),d(S_N,v))$, in the truth state if $d(S_P,v)\le d(S_N,v)$ and in the rumor state otherwise.
+
+\emph{Proof of the lemma.} Induction on $t$. At $t=0$ the active nodes are the seeds, in the right states ($S_P\cap S_N=\emptyset$). Suppose the claim holds before step $t$ and let $v$ have $\min(d_P,d_N)=t$, with $d_P=d(S_P,v)$ and $d_N=d(S_N,v)$; by induction $v$ is inactive before step $t$.
+If $d_P=t\le d_N$, the node $u$ before $v$ on a shortest truth path has $d(S_P,u)=t-1$ and $d(S_N,u)\ge d_N-1\ge t-1$, so $u$ became truth at step $t-1$ and is in the truth front; its edge to $v$ is live, so the truth reaches $v$ at step $t$, and $v$ accepts and wins any tie.
+If $d_N=t<d_P$, the node $u$ before $v$ on a shortest rumor path has $d(S_N,u)=t-1$ and $d(S_P,u)\ge d_P-1>t-1$, so $u$ became rumor at step $t-1$ and the rumor reaches $v$ at step $t$. The truth reaches $v$ at step $t$ only from a node that became truth at step $t-1$, which by induction is at truth distance $t-1$; that would give $d_P\le t$, a contradiction.
+No node with $\min(d_P,d_N)>t$ is reached at step $t$, since the fronts at step $t-1$ are at distance $t-1$ from their seed sets. \hfill$\square$
+
+\emph{Proof of Proposition 1.} An exposed node has $d_N<\infty$ (a property of the world alone). By the lemma it is not rumor iff $d_P\le d_N$, and then it is truth, so saved $=$ converted. Writing $d_P=\min_{s\in S_P}d(s,v)$, $v$ is saved iff some $s\in S_P$ has $d(s,v)\le d_N(v)$. The thresholds $d_N(v)$ do not depend on $S_P$, so in each world the saved count is a coverage function, monotone and submodular, and a nonnegative combination over worlds keeps both properties. \hfill$\square$
+
+\textbf{Proposition 2 (rejection breaks submodularity).} \emph{Proof.} Let $A_x$ ($A_y$) be the event that some rumor seed's edge to $x$ ($y$) is live, each with probability $q=1-(1-p)^K$; let $e_1,e_2,e_3,e_4$ be the events that $x\to v$, $v\to x$, $y\to v$, $v\to y$ are live (probability $p$ each), and $C$ the event that $v$ accepts. All are independent, and edges into rumor seeds are irrelevant.
+With no truth seeds, $x$ is exposed iff $A_x\lor(A_y e_3 e_2)$, $y$ iff $A_y\lor(A_x e_1 e_4)$, and $v$ iff $A_xe_1\lor A_ye_3$, so $\Pr[v\text{ exposed}]=2qp-q^2p^2$.
+$f(\emptyset)=0$, and $f(\{x,y\})=\Pr[x\text{ exp}]+\Pr[y\text{ exp}]+\Pr[v\text{ exp}]$, since with $x$ and $y$ both truth the rumor has no path to $v$.
+In $f(\{x\})$, $x$ is saved iff exposed. The rumor reaches $y$ iff $A_y$ (its only other route runs through $v$, which it can reach only through $y$), so $y$ is saved iff $A_xe_1e_4\lnot A_y$, with probability $qp^2(1-q)$. The truth from $x$ reaches $v$ at step $1$ iff $e_1$, and the rumor can reach $v$ only at step $2$, through $A_ye_3$. So $v$ is saved iff it is exposed and $(e_1\land C)\lor\lnot(A_ye_3)$, with probability $\Pr[A_xe_1\lnot(A_ye_3)]+a_v\Pr[A_ye_3e_1]=qp(1-qp)+a_v\,qp^2$. $f(\{y\})$ is symmetric. Subtracting,
+\[
+(2qp-q^2p^2)-2\bigl[qp^2(1-q)+qp(1-qp)+a_v\,qp^2\bigr]=q\,p^2\,(3q-2-2a_v). \qquad\square
+\]
+The closed form matches exact enumeration of all worlds with our simulator for $K\in\{1,2,3\}$, $p\in\{0.08,0.3,0.6,0.9,1\}$ and $a_v\in\{0,0.3,0.5,1\}$ (to $10^{-9}$). The threshold $1/2$ is for this gadget; other graphs may violate submodularity at other acceptances.
+
+\textbf{Proposition 2$'$ (converted).} The rumor seed $n$ reaches $v$ in $3$ steps along $n$--$r_1$--$s_1$--$v$ and $n$--$r_2$--$s_2$--$v$; the truth candidate $t$ reaches $v$ in $4$ steps along $t$--$u_1$--$u_2$--$u_3$--$v$. The ``walls'' $s_1,s_2$ reject ($a=0$), all other nodes accept, and $p=1$. Exact converted counts:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lcccc}
+\hline
+$S_P$ & $\{t\}$ & $\{t,r_1\}$ & $\{t,r_2\}$ & $\{t,r_1,r_2\}$ \\
+\hline
+converted & $4$ & $5$ & $5$ & $7$ \\
+converted, walls accept & $4$ & $7$ & $7$ & $9$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Adding $r_2$ gains $2$ given $\{t,r_1\}$ but $1$ given $\{t\}$. Neither $r_1$ nor $r_2$ can convert $v$ (the truth stops at the wall); together they cut every rumor path, so $t$'s slower truth arrives first. With accepting walls diminishing returns holds ($2\le3$). Expected counts are polynomials in $p$ and the walls' acceptance, so the violation persists for $p$ near $1$ and wall acceptance near $0$. We have not derived a converted example that works at every $p$.
+
+\textbf{Proposition R (monotonicity with rejection).} \emph{In every world, for $S\subseteq S'$, every node that ends rumor under $S'$ also ends rumor under $S$, and every node that ends truth under $S$ also ends truth under $S'$. Hence saved and converted counts are monotone in $S_P$, for any acceptances.}
+
+\emph{Proof.} Write $\rho_S(v)$, $\tau_S(v)$ for the step at which $v$ becomes rumor or truth under truth seeds $S$ ($\infty$ if never). We prove by induction on $t$:
+(b$_t$) if $\tau_S(v)\le t$ then $\tau_{S'}(v)\le\tau_S(v)$; and (a$_t$) if $\rho_{S'}(v)\le t$ then $\rho_S(v)\le\rho_{S'}(v)$.
+At $t=0$ the active nodes are the seeds: $\tau_S(v)=0$ means $v\in S\subseteq S'$, and $\rho=0$ means $v\in S_N$ under both.
+(b$_t$), proved first: let $\tau_S(v)=t>0$, so $v$ accepts, has a live edge from some $u$ with $\tau_S(u)=t-1$, and is inactive under $S$ before step $t$. By (b$_{t-1}$), $\tau_{S'}(u)\le t-1$, so under $S'$ the truth reaches $v$ at step $s_0=\tau_{S'}(u)+1\le t$. If $v$ is inactive then, it accepts and takes the truth; if it is already truth, fine. If $v$ were already rumor under $S'$ at some $s<s_0\le t$, then by (a$_{t-1}$) $\rho_S(v)\le s<t$, contradicting that $v$ is inactive under $S$ before $t$.
+(a$_t$): let $\rho_{S'}(v)=t$, so some $u$ with $\rho_{S'}(u)=t-1$ has a live edge to $v$, and $v$ does not take the truth at step $t$ under $S'$. By (a$_{t-1}$), $\rho_S(u)\le t-1$, so under $S$ the rumor reaches $v$ at $s_1=\rho_S(u)+1\le t$ unless $v$ is already active. If $v$ is already rumor under $S$, $\rho_S(v)<s_1\le t$. If $v$ is truth under $S$ by step $s_1\le t$ (earlier, or at $s_1$ because the truth arrives too and $v$ accepts), then by (b$_t$) $\tau_{S'}(v)<\infty$, so $v$ ends truth under $S'$, contradicting $\rho_{S'}(v)=t$. Otherwise $v$ becomes rumor at $s_1\le t$.
+So $\rho_{S'}(v)<\infty\Rightarrow\rho_S(v)<\infty$ and $\tau_S(v)<\infty\Rightarrow\tau_{S'}(v)<\infty$. Exposure does not depend on $S_P$, so saved (exposed and not rumor) and converted (exposed and truth) can only grow, and expectations over worlds keep this. \hfill$\square$
+
+Checked exhaustively on $300$ random $7$-node worlds, for every seed set.
