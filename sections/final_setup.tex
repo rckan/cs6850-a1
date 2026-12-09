@@ -3,8 +3,8 @@
 \textbf{Methods.} Every method spends exactly $k$ seeds. The greedy methods pick them from the $50$ highest-degree nodes in each group, excluding rumor seeds.
 \begin{itemize}
 \item \emph{Total greedy} maximizes total blocking $B$. It is the fairness-blind reference.
-\item \emph{DP greedy} maximizes $F_\lambda$ with $\lambda=2$ (strict parity) unless stated otherwise. \emph{$\varepsilon$-DP greedy} uses $\varepsilon=0.05$ and is reported for reference only. At $\mu_L=0.3$, $k=10$ it puts $9$ of $10$ seeds in $L$ and converts $19\%$ of exposed nodes, between maximin ($22.5\%$) and strict parity ($16\%$), with a gap of $0.053$, just above $\varepsilon$.
-\item \emph{Worst-first greedy} follows FWRRS: it adds the candidate with the largest gain in the currently worst community's rate and breaks ties by the gain in $B$. Candidates within $0.005$ of the best count as tied, since rates are Monte Carlo means. With random tie-breaking it is \emph{plain maximin}.
+\item \emph{DP greedy} maximizes $F_\lambda$ with $\lambda=2$ (strict parity) unless stated otherwise.
+\item \emph{Worst-first greedy} follows FWRRS: it adds the candidate with the largest gain in the currently worst community's rate and breaks ties by the gain in $B$. Candidates within $0.005$ of the best count as tied, since rates are Monte Carlo means; this tolerance suits the base network and is too coarse for the larger networks of Section~\ref{sec:polblogs}. With random tie-breaking it is \emph{plain maximin}.
 \item \emph{Soft-min greedy} maximizes $\mathbb{M}_\tau$ with $\tau=0.05$.
 \item Two allocation baselines take each group's highest-degree nodes: \emph{analytic} seeding with $k_g\propto E_g/\bar a_g$ (the ceiling model's fair split) and \emph{proportional} seeding with $k_g\propto n_g$.
 \end{itemize}
