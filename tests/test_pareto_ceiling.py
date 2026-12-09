@@ -50,3 +50,27 @@ def test_prop4_threshold():
         for lam, want in ((0.9 * lam_star, 0.0), (1.1 * lam_star, s_eq)):
             Fs = wH * rH + wL * rL - lam * np.abs(rH - rL)
             assert abs(s[Fs.argmax()] - want) <= k / 1000
+
+
+def test_prop5_diversity_constraints():
+    """Prop. 5: in the ceiling model, the DC optimum puts k w_L seeds in L, keeps
+    r_H / r_L = beta_H / beta_L, and 1 <= PoF_DC <= min(1 / w_H, PoF_maximin)."""
+    rng = np.random.default_rng(5)
+    for _ in range(2000):
+        EH, EL = rng.uniform(10, 200, 2)
+        bL = rng.uniform(0.5, 5)
+        bH = bL * rng.uniform(1.0, 30)
+        wH, wL = EH / (EH + EL), EL / (EH + EL)
+        k = min(EH / bH, EL / bL) * rng.uniform(0.1, 0.99)
+        s = np.linspace(0, k, 20001)  # seeds in L
+        total = bH * (k - s) + bL * s
+        feasible = s >= k * wL - 1e-12  # L gets at least what its proportional budget gets it
+        i = np.flatnonzero(feasible)[np.argmax(total[feasible])]
+        assert abs(s[i] - k * wL) <= k / 1000
+        rH, rL = bH * (k - s[i]) / EH, bL * s[i] / EL
+        rho = bH / bL
+        assert rH / rL == pytest.approx(rho, rel=1e-2)
+        pof_dc = (bH * k) / total[i]
+        assert pof_dc == pytest.approx(1 / (wH + wL / rho), rel=1e-3)
+        assert 1 - 1e-9 <= pof_dc <= 1 / wH + 1e-9
+        assert pof_dc <= wH + rho * wL + 1e-9  # maximin's PoF (Claim 1 with yields)

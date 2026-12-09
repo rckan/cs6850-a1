@@ -11,11 +11,12 @@ Status per result:
 | # | Result | Proof | Machine check |
 |---|---|---|---|
 | 1 | Everyone accepts ⇒ saved = converted, monotone submodular | full proof below | exact, 25 random graphs |
-| 2 | Rejection breaks submodularity of saved, at every p, iff a gadget node has a_v < 1/2 | full proof (closed form) | exact closed form, K = 1, 2, 3, five p values |
+| 2 | Rejection breaks submodularity of saved at every p: the gadget with K rumor seeds violates it for large enough K iff its target has a_v < 1/2 | full proof (closed form) | exact closed form, K = 1, 2, 3, five p values |
 | 2′ | Rejection breaks submodularity of converted | worked example at p = 1, continuity for p near 1 | exact |
 | R | With rejection, saved and converted stay monotone | **not proved** | exhaustive per world, 300 random worlds |
 | 3 | F_λ maximizers are Pareto-optimal iff λ < min_c w_c; welfare maximizers always are | full proof | random checks (`test_pareto_ceiling.py`) |
 | 4 | Ceiling model: F_λ is all-or-nothing in λ (threshold λ*), welfare is continuous | full proof | brute force over splits, 2000 random instances |
+| 5 | Ceiling model: diversity constraints keep r_H/r_L = ρ; 1 ≤ PoF_DC ≤ min(1/w_H, PoF_maximin) | full proof | brute force over splits, 2000 random instances |
 
 What is **not** repeated from the exploratory paper: the F_λ decomposition
 (F = (w_H − λ) r_H + (w_L + λ) r_L when H leads) and the ceiling-model welfare
@@ -232,3 +233,49 @@ leaves out) let parity take intermediate positions.
 nothing or forces exact parity. Welfare is the objective that offers a
 continuous trade-off. Any intermediate behaviour of DP greedy in simulation
 comes from what the ceiling model leaves out.
+
+## Proposition 5 (diversity constraints in the ceiling model)
+
+Same ceiling model as Proposition 4, yield ratio ρ = β_H / β_L ≥ 1. The
+diversity constraint (DC) asks that each group do at least as well as with
+its size-proportional share of the budget used on its own; with no spillover
+that is k_L ≥ k w_L (size measured by exposure, as elsewhere in the ceiling
+model).
+
+*Claim.* Below saturation, the DC optimum puts exactly k w_L seeds in L, and
+
+- r_H / r_L = ρ: DC leaves the yield gap exactly as it is;
+- PoF_DC = 1 / (w_H + w_L / ρ), which is at most 1 / w_H however large ρ gets;
+- PoF_DC ≤ PoF_maximin = w_H + ρ w_L, with equality iff ρ = 1.
+
+*Proof.* Total = β_H k_H + β_L k_L decreases in k_L (β_H ≥ β_L), so the
+optimum is the smallest feasible k_L = k w_L. Then r_H = β_H k w_H / E_H =
+β_H k / E and r_L = β_L k / E, so r_H / r_L = ρ, and the total is
+k (β_H w_H + β_L w_L), giving PoF_DC = β_H / (β_H w_H + β_L w_L). Finally
+(w_H + w_L/ρ)(w_H + ρ w_L) = w_H² + w_L² + w_H w_L (ρ + 1/ρ) ≥ (w_H + w_L)² = 1,
+since ρ + 1/ρ ≥ 2. ∎
+
+**Checked:** brute force over splits on 2000 random instances
+(`test_prop5_diversity_constraints`).
+
+**Meaning.** DC is cheap but does not compensate for low receptiveness: its
+price is bounded by 1/w_H (≈ 1.2 in our SBM), while maximin's grows
+linearly in ρ. This is the roadmap's prediction for DC, now as a statement.
+**Not done:** DC in simulation (unassigned; it needs a per-group budget
+baseline, close to the existing Proportional method).
+
+## What the simulations showed (filled in after the overnight runs)
+
+- **Prop. 3:** on converted nodes DP greedy is rarely Pareto-dominated for
+  λ ≤ 1 (≤ 35% of draws at k = 10) and often at λ = 8 (45–95%); the rise
+  comes between λ = 1 and 2, not exactly at w_H ≈ 0.83. On saved nodes the
+  test is uninformative (methods are within noise of each other).
+  Welfare greedy never enters the region where parity levels down, and some
+  α dominates DP greedy (in means) at λ = 2 and 8 in every converted
+  setting at k = 10. See `figures/parity_theory_checks.md`,
+  `figures/welfare_sweep.md`.
+- **Prop. 4:** no jump; DP greedy's seeds in L rise gradually over
+  λ = 0–0.9. λ* from first-seed yields is 0.49–0.63 (converted), inside
+  that range; acceptance-only yields give 0.02–0.19, far too low. The
+  equal-rate split predicts worst-first's seeds in L within about 2 of 10
+  on converted (8.1 vs 8.1 at μ_L = 0.3, k = 10), but not on saved.
