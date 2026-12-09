@@ -9,13 +9,8 @@ Goal numbers refer to [roadmap.tex](../roadmap.tex).
 | Objective | Goal | Owner |
 |---|---|---|
 | Welfare on Political Blogs | 3 | unassigned (data download blocked here, see docs/overnight_log.md) |
-| Diversity constraints (DC): simulation (`experiments/dc_sweep.py`) + ceiling-model PoF vs. maximin | 3 | Matthew |
-| Yield-matrix model $\beta_{gh}$: calibrate from first-seed yields, compare predicted PoF to the homophily sweep (note: the within-group version already predicts seeds in L well on converted, see figures/parity_theory_checks.md) | 2 | Matthew |
-| Rumor-origin sweep: vary the fraction of rumor seeds in $L$ (tests the Political Blogs explanation) | 1 | Matthew |
 | Why shielding fails on Political Blogs: synthetic look-alikes (SBM → degree-corrected → rewired blogs) and an $R_L$ sweep (`experiments/shielding_ladder.py`) | 1 | Matthew |
-| Multi-draw reruns of the exploratory experiments (`--draws`) + parity vs. maximin table over draws | 1 | Matthew |
 | Second real network with many communities (e.g. email-Eu-core) for maximin fragility | 1 | Matthew |
-| Add welfare and DC to the brute-force gap comparison | 4 | Matthew |
 | Final report write-up | – | unassigned |
 
 ## Done
@@ -26,6 +21,11 @@ Goal numbers refer to [roadmap.tex](../roadmap.tex).
 | Homophily sweep | 1 | Matthew |
 | Political Blogs loader and core comparison | 1 | Matthew |
 | Brute-force comparison of greedy vs. optimal seeding | 4 | Matthew |
+| Diversity constraints (DC): simulation (`experiments/dc_sweep.py`, 20 draws) + ceiling-model comparison; result: DC rarely binds (spillover), PoF ≈ 1.00 for μ_L ≥ 0.3 | 3 | Matthew |
+| Add welfare and DC to the brute-force gap comparison | 4 | Matthew |
+| Yield-matrix model $\beta_{gh}$ (first-seed and budget-k calibrations, homophily + acceptance sweeps); result: captures shielding on saved, beats the ceiling model on converted when groups are separated, overshoots seeds in L elsewhere | 2 | Matthew |
+| Multi-draw reruns of the exploratory experiments (`--draws`) + parity vs. maximin table over draws | 1 | Matthew |
+| Rumor-origin sweep: vary the fraction of rumor seeds in $L$ (tests the Political Blogs explanation) | 1 | Matthew |
 | Welfare $W_\alpha$: greedy in simulation (SBM, 20 draws, paired with the λ grid) | 3 | Rachel |
 | Diversity constraints (DC): ceiling-model result (Prop. 5 in docs/propositions.md) | 3 | Rachel |
 | Remaining sweeps: group-size ratio, acceptance spread $\sigma$, IC probability, number of rumor seeds (+ λ = 0.9 rerun) | 1 | Rachel |
