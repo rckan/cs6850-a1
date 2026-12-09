@@ -89,7 +89,10 @@ synthetic look-alikes in `fairblock.graphs` (`block_matched_sbm`,
 internal edge probability on the base SBM. Each task also records the
 "shieldable share", L's saved rate when every non-rumor node of H is seeded.
 The four Political Blogs-sized steps take about 4 min per draw on one core, so
-`ladder --draws 20` is about 45 min on 8 cores.
+`ladder --draws 20` is about 50 min on 8 cores and `r_sweep --draws 20` about
+30 min. Result (20 draws): the shieldable share falls from 0.93 on the SBM to
+0.37 at the degree-corrected step, where total greedy's saved gap already
+matches the real blogs (0.44); on the SBM, shielding breaks down past R_L ≈ 1.
 
 ### Diversity constraints (goal 3)
 

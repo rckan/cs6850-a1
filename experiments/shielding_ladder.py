@@ -59,6 +59,14 @@ RUNGS = {  # key -> tick label
     "blogs_rewired": "Rewired\nblogs",
     "polblogs": "Political\nBlogs",
 }
+TICKS = {  # short tick labels, so the six rungs fit under one panel
+    "sbm_base": "Base\nSBM",
+    "equal_groups": "Equal\ngroups",
+    "blogs_sbm": "Blogs-\nsized",
+    "blogs_dcsbm": "Deg.\ncorr.",
+    "blogs_rewired": "Rewired\nblogs",
+    "polblogs": "Pol.\nBlogs",
+}
 R_TARGETS = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
 NAMES = {"ladder": "shielding_ladder", "r_sweep": "shielding_r_sweep"}
 
@@ -161,7 +169,7 @@ def plot(kind, rows):
     line_ci(axes[0, 1], xs, mean, half, dict(color="#222222", linestyle="--", marker=None), "L saved if all of H blocked")
     axes[0, 1].legend(loc="lower left", fontsize=6, frameon=False, handles=axes[0, 1].get_lines()[-1:])
     if kind == "ladder":
-        labels = [f"{RUNGS[v]}\n$R_L$={struct['R_L'][i][0]:.2f}" for i, v in enumerate(values)]
+        labels = [f"{TICKS[v]}\n{struct['R_L'][i][0]:.2f}" for i, v in enumerate(values)]
         for ax in axes[1]:
             ax.set_xticks(xs, labels, fontsize=5.5)
     else:
@@ -176,7 +184,7 @@ def plot(kind, rows):
     axes[0, 2].set_title(f"Seeds in L (of {K})")
     handles, labels_ = axes[1, 1].get_legend_handles_labels()
     fig.legend(handles, labels_, loc="upper center", ncol=len(METHODS), frameon=False, bbox_to_anchor=(0.5, 1.03))
-    note = "" if kind == "ladder" else "dashed line: $R_L$ = 1; base SBM is $R_L\\approx0.6$; "
+    note = "number under each step: $R_L$; " if kind == "ladder" else "dashed line: $R_L$ = 1; base SBM is $R_L\\approx0.6$; "
     fig.text(0.5, -0.02, rf"$\mu_L$={MU_LOW}, k={K}; {note}{n_draws} draws, bands = 95% CI", ha="center", fontsize=7, color=MUTED)
     name = NAMES[kind]
     save(fig, name)
